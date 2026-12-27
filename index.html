@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#120f0d">
+<meta name="description" content="Tadka helps you cook with what is already in your pantry.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Tadka — cook what you have</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120f0d; --bg2:#181310; --surface:rgba(255,236,210,.045); --surface2:rgba(255,236,210,.08);
+  --line:rgba(255,208,160,.12); --line2:rgba(255,208,160,.22);
+  --ink:#f4ede3; --muted:#a4917f; --faint:#6d5c4d;
+  --amber:#e8a44c; --amber-dim:rgba(232,164,76,.14);
+  --terra:#d97757; --sage:#a8c293; --sage-dim:rgba(168,194,147,.13);
+  --red:#e06c5c; --red-dim:rgba(224,108,92,.12);
+  --r:18px; --r-s:11px;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.65);
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink); font-family:'Manrope',sans-serif; font-size:15px; line-height:1.6;
+  min-height:100vh; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(232,164,76,.10), transparent 60%),
+    radial-gradient(700px 500px at -10% 30%, rgba(217,119,87,.08), transparent 55%),
+    radial-gradient(800px 700px at 50% 120%, rgba(168,194,147,.05), transparent 60%);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--amber); color:#1a120a}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2c2219;border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#3d2f21}
+
+/* ---------- RAIL ---------- */
+.rail{
+  position:fixed; left:0; top:0; bottom:0; width:238px; z-index:20;
+  display:flex; flex-direction:column; padding:30px 20px 22px;
+  background:linear-gradient(180deg, rgba(255,236,210,.035), rgba(255,236,210,.012));
+  border-right:1px solid var(--line); backdrop-filter:blur(8px);
+}
+.brand{display:flex; align-items:baseline; gap:9px; margin-bottom:6px; padding:0 8px}
+.brand b{font-family:'Fraunces',serif; font-weight:600; font-size:25px; letter-spacing:.4px; font-variation-settings:"opsz" 40}
+.brand span{font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--amber); letter-spacing:.22em; text-transform:uppercase}
+.tagline{font-size:11.5px; color:var(--faint); padding:0 8px; margin-bottom:30px; letter-spacing:.04em}
+.nav{display:flex; flex-direction:column; gap:4px}
+.nav button{
+  display:flex; align-items:center; gap:12px; width:100%; padding:11px 13px; border:0; cursor:pointer;
+  background:transparent; color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:600;
+  border-radius:12px; text-align:left; transition:all .25s var(--ease); position:relative;
+}
+.nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav button:hover{color:var(--ink); background:var(--surface)}
+.nav button.on{color:var(--amber); background:var(--amber-dim)}
+.nav button.on::before{content:''; position:absolute; left:-20px; top:20%; bottom:20%; width:3px; background:var(--amber); border-radius:0 3px 3px 0}
+.nav .badge{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:10px; background:var(--surface2); color:var(--muted); padding:2px 8px; border-radius:99px}
+.nav button.on .badge{background:var(--amber); color:#1a120a}
+.rail-foot{margin-top:auto; padding:0 8px; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--faint); letter-spacing:.12em; text-transform:uppercase}
+
+/* ---------- MAIN ---------- */
+main{position:relative; z-index:2; margin-left:238px; padding:38px 46px 90px; max-width:1180px}
+.view{display:none}
+.view.on{display:block; animation:viewIn .45s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.head{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:32px; flex-wrap:wrap}
+.head h1{font-family:'Fraunces',serif; font-weight:500; font-size:clamp(28px,3.4vw,42px); line-height:1.05; letter-spacing:-.015em}
+.head h1 em{font-style:italic; color:var(--amber)}
+.head p{color:var(--muted); font-size:13.5px; margin-top:8px; max-width:52ch}
+.eyebrow{font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--faint); margin-bottom:12px}
+
+/* ---------- BUTTONS / INPUTS ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:99px; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:700; letter-spacing:.02em; border:1px solid transparent;
+  transition:all .28s var(--ease); text-decoration:none; white-space:nowrap;
+}
+.btn-p{background:var(--amber); color:#1c1207}
+.btn-p:hover{background:#f2b363; transform:translateY(-2px); box-shadow:0 12px 28px -10px rgba(232,164,76,.5); letter-spacing:.05em}
+.btn-g{background:var(--surface); color:var(--ink); border-color:var(--line2)}
+.btn-g:hover{background:var(--surface2); transform:translateY(-2px); border-color:var(--amber)}
+.btn-t{background:transparent; color:var(--muted); padding:8px 14px}
+.btn-t:hover{color:var(--terra)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.inputrow{display:flex; gap:10px}
+input,textarea,select{
+  background:var(--surface); border:1px solid var(--line); color:var(--ink); border-radius:13px;
+  padding:12px 16px; font-family:inherit; font-size:14px; width:100%; transition:border .25s;
+}
+input:focus,textarea:focus{outline:none; border-color:var(--amber); background:var(--surface2)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+textarea{resize:vertical; min-height:100px; line-height:1.7}
+label{display:block; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); margin:0 0 8px 3px}
+
+/* ---------- CHIPS ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 8px 7px 14px; border-radius:99px;
+  background:var(--surface); border:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--ink);
+  animation:chipIn .3s var(--ease);
+}
+@keyframes chipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.chip button{
+  width:19px;height:19px; border-radius:50%; border:0; cursor:pointer; background:var(--surface2);
+  color:var(--muted); font-size:11px; line-height:1; display:grid; place-items:center; transition:all .2s;
+}
+.chip button:hover{background:var(--red); color:#fff}
+.chip--flag{border-color:rgba(232,164,76,.5); background:var(--amber-dim)}
+.chip--flag .tag{font-family:'IBM Plex Mono',monospace; font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); background:rgba(232,164,76,.15); padding:2px 7px; border-radius:99px}
+
+/* ---------- PILL STATUS ---------- */
+.pill{display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:99px; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:500}
+.pill-ready{background:var(--sage-dim); color:var(--sage)}
+.pill-miss{background:var(--red-dim); color:var(--red)}
+.pill-recent{background:var(--amber-dim); color:var(--amber)}
+
+/* ---------- HERO PICK ---------- */
+.hero{
+  display:grid; grid-template-columns:minmax(0,46%) minmax(0,54%); gap:0;
+  border-radius:24px; overflow:hidden; border:1px solid var(--line2); background:var(--surface);
+  margin-bottom:54px; box-shadow:var(--shadow); position:relative;
+}
+.hero-img{position:relative; min-height:330px; overflow:hidden}
+.hero-img img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .8s var(--ease)}
+.hero:hover .hero-img img{transform:scale(1.045)}
+.ph{width:100%; height:100%; display:grid; place-items:center; position:relative; overflow:hidden}
+.ph span{font-family:'Fraunces',serif; font-size:110px; font-weight:600; color:rgba(255,236,210,.16); font-style:italic}
+.hero-body{padding:36px 38px 34px; display:flex; flex-direction:column; gap:15px}
+.hero-body h2{font-family:'Fraunces',serif; font-size:clamp(24px,2.6vw,33px); font-weight:500; line-height:1.12; letter-spacing:-.01em}
+.hero-body h2 a{color:inherit; text-decoration:none; transition:color .25s}
+.hero-body h2 a:hover{color:var(--amber)}
+.hero-body .desc{color:var(--muted); font-size:13.5px}
+.hero-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px}
+.missbox{background:rgba(224,108,92,.07); border:1px solid rgba(224,108,92,.2); border-radius:var(--r-s); padding:13px 15px}
+.missbox.ok{background:var(--sage-dim); border-color:rgba(168,194,147,.28)}
+.missbox .t{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; color:var(--red)}
+.missbox.ok .t{color:var(--sage)}
+.mini-chips{display:flex; flex-wrap:wrap; gap:6px}
+.mchip{font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:99px; background:rgba(224,108,92,.13); color:#eda293}
+.mchip.have{background:var(--sage-dim); color:var(--sage)}
+.mchip.opt{background:var(--surface2); color:var(--muted)}
+
+/* ---------- SECTIONS & CARDS ---------- */
+.sec{margin-bottom:52px}
+.sec-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px; gap:14px; border-bottom:1px solid var(--line); padding-bottom:13px}
+.sec-head h3{font-family:'Fraunces',serif; font-size:21px; font-weight:500; letter-spacing:-.01em}
+.sec-head .note{font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--faint)}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:18px}
+
+.card{
+  border-radius:var(--r); overflow:hidden; background:var(--surface); border:1px solid var(--line);
+  cursor:pointer; transition:all .35s var(--ease); display:flex; flex-direction:column;
+}
+.card:hover{transform:translateY(-5px); border-color:var(--line2); box-shadow:var(--shadow)}
+.card-img{height:142px; overflow:hidden; position:relative}
+.card-img img{width:100%; height:100%; object-fit:cover; transition:transform .6s var(--ease)}
+.card:hover .card-img img{transform:scale(1.07)}
+.card-img .ph span{font-size:56px}
+.card-b{padding:16px 17px 18px; display:flex; flex-direction:column; gap:9px; flex:1}
+.card-b h4{font-family:'Fraunces',serif; font-size:17px; font-weight:500; line-height:1.2}
+.card-b .sub{font-size:11.5px; color:var(--faint); margin-top:-5px}
+.card-b .row{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto}
+
+.fadein{opacity:0; animation:fadeUp .55s var(--ease) forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- LIST ROWS ---------- */
+.rows{display:flex; flex-direction:column; gap:9px}
+.row-i{
+  display:flex; align-items:center; gap:14px; padding:13px 17px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line); transition:all .25s var(--ease);
+}
+.row-i:hover{border-color:var(--line2); background:var(--surface2)}
+.row-i .nm{font-weight:600; font-size:13.5px; cursor:pointer}
+.row-i .nm:hover{color:var(--amber)}
+.row-i .meta{margin-left:auto; display:flex; align-items:center; gap:8px}
+.check{
+  width:21px;height:21px; border-radius:7px; border:1.6px solid var(--line2); cursor:pointer; flex-shrink:0;
+  display:grid; place-items:center; transition:all .22s var(--ease); background:transparent;
+}
+.check:hover{border-color:var(--amber)}
+.check.on{background:var(--sage); border-color:var(--sage)}
+.check svg{width:11px;height:11px;stroke:#12200c;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .18s}
+.check.on svg{opacity:1}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed; inset:0; z-index:50; display:none}
+.modal.open{display:block}
+.modal .veil{position:absolute; inset:0; background:rgba(10,7,5,.72); backdrop-filter:blur(7px); animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal .sheet{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(680px,92vw); max-height:86vh;
+  overflow-y:auto; background:var(--bg2); border:1px solid var(--line2); border-radius:22px; padding:34px 36px;
+  animation:sheetIn .4s var(--ease);
+}
+@keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.modal .sheet h2{font-family:'Fraunces',serif; font-size:27px; font-weight:500; margin-bottom:5px}
+.modal .sheet .sub{color:var(--faint); font-size:12px; margin-bottom:18px}
+.close-x{position:absolute; top:16px; right:18px; width:32px; height:32px; border-radius:50%; border:1px solid var(--line2); background:transparent; color:var(--muted); cursor:pointer; font-size:15px; transition:all .22s}
+.close-x:hover{background:var(--red); color:#fff; border-color:var(--red)}
+.ing-list{display:flex; flex-direction:column; gap:6px; margin:14px 0 22px}
+.ing-l{display:flex; align-items:center; gap:11px; padding:8px 12px; border-radius:10px; background:var(--surface); font-size:13px}
+.ing-l .dot{width:7px; height:7px; border-radius:50%; background:var(--sage); flex-shrink:0}
+.ing-l.no .dot{background:var(--red)}
+.ing-l.no{color:#c99182}
+.ing-l.o{opacity:.62}
+.ing-l .q{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--faint)}
+.grp-t{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); margin:20px 0 4px}
+
+/* ---------- COOK MODE ---------- */
+.cook{position:fixed; inset:0; z-index:70; background:var(--bg); display:none; flex-direction:column}
+.cook.open{display:flex; animation:fade .35s}
+.cook-top{display:flex; align-items:center; justify-content:space-between; padding:22px 34px; border-bottom:1px solid var(--line)}
+.cook-top .ttl{font-family:'Fraunces',serif; font-size:19px}
+.cook-top .stepno{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.22em; color:var(--amber)}
+.progress{height:2px; background:var(--line)}
+.progress i{display:block; height:100%; background:var(--amber); transition:width .45s var(--ease)}
+.cook-body{flex:1; overflow-y:auto; padding:46px 34px; display:flex; justify-content:center}
+.cook-inner{width:min(760px,100%); display:flex; flex-direction:column; gap:26px}
+.cook-step{animation:fadeUp .45s var(--ease)}
+.cook-step .txt{font-family:'Fraunces',serif; font-size:clamp(20px,2.6vw,28px); font-weight:400; line-height:1.5; letter-spacing:-.005em}
+.cook-step .fig{margin-top:22px; border-radius:var(--r); overflow:hidden; border:1px solid var(--line2); max-height:400px}
+.cook-step .fig img{width:100%; display:block; object-fit:cover; max-height:400px}
+.cook-nav{display:flex; gap:12px; justify-content:center; padding:22px 34px 30px; border-top:1px solid var(--line)}
+.cook-nav .btn{min-width:150px; justify-content:center}
+
+/* ---------- MANAGE / FORM ---------- */
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:26px 28px; margin-bottom:22px}
+.panel h3{font-family:'Fraunces',serif; font-size:19px; font-weight:500; margin-bottom:5px}
+.panel .hint{color:var(--faint); font-size:12px; margin-bottom:18px}
+.fgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.fgrid .full{grid-column:1/-1}
+.btn-danger{color:var(--red); border:1px solid rgba(224,108,92,.3); background:transparent}
+.btn-danger:hover{background:var(--red-dim)}
+
+/* ---------- TOASTS ---------- */
+.toasts{position:fixed; right:26px; bottom:26px; z-index:99; display:flex; flex-direction:column; gap:9px}
+.toast{
+  background:#221a12; border:1px solid var(--line2); color:var(--ink); padding:12px 18px; border-radius:12px;
+  font-size:12.5px; font-weight:600; box-shadow:var(--shadow); animation:toastIn .35s var(--ease); max-width:300px;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- EMPTY ---------- */
+.empty{text-align:center; padding:56px 20px; color:var(--faint)}
+.empty .big{font-family:'Fraunces',serif; font-size:38px; color:var(--line2); font-style:italic; margin-bottom:10px}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px){
+  .rail{position:fixed; bottom:0; top:auto; width:100%; height:auto; flex-direction:row; align-items:center;
+    padding:10px 8px calc(10px + env(safe-area-inset-bottom)); border-right:0; border-top:1px solid var(--line); gap:2px}
+  .brand,.tagline,.rail-foot{display:none}
+  .nav{flex-direction:row; width:100%; justify-content:space-around}
+  .nav button{flex-direction:column; gap:5px; font-size:9.5px; padding:8px 4px; text-align:center}
+  .nav button.on::before{display:none}
+  .nav .badge{display:none}
+  main{margin-left:0; padding:26px 20px 130px}
+  .hero{grid-template-columns:1fr}
+  .hero-img{min-height:210px}
+  .hero-body{padding:26px 22px}
+  .fgrid{grid-template-columns:1fr}
+  .modal .sheet{padding:26px 20px}
+}
+
+.acwrap{position:relative}
+.ac{display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; background:var(--bg2); border:1px solid var(--line2); border-radius:13px; overflow:hidden; box-shadow:var(--shadow)}
+.ac-item{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 15px; font-size:13.5px; font-weight:600; cursor:pointer}
+.ac-item em{font-style:normal; color:var(--faint); font-weight:500; font-size:12px; margin-left:6px}
+.ac-item .in{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--sage)}
+.ac-item:hover,.ac-item.on{background:var(--amber-dim); color:var(--amber)}
+.cat-block{margin-bottom:24px}
+.cat-block:last-child{margin-bottom:0}
+.cat-title{display:flex; align-items:center; gap:10px; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+.cat-title .cnt{margin-left:auto; background:var(--surface2); padding:2px 8px; border-radius:99px; font-size:9.5px; color:var(--faint)}
+@media (max-width:980px){ .toasts{left:14px; right:14px; bottom:92px} .toast{max-width:none} }
+
+/* ---------- APP INSTALL / MOBILE POLISH ---------- */
+:root{color-scheme:dark}
+button,input,textarea,select{touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media(max-width:600px){
+  main{padding-left:14px;padding-right:14px}
+  .head{margin-bottom:23px}
+  .head h1{font-size:34px}
+  .panel{padding:19px 16px}
+  .inputrow{align-items:stretch}
+  .inputrow .btn{padding-left:15px;padding-right:15px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card-img{height:170px}
+  .cook-top{padding:15px 18px}
+  .cook-body{padding:26px 18px}
+  .cook-nav{padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+  .cook-nav .btn{min-width:0;flex:1}
+  .modal .sheet{width:calc(100vw - 20px);max-height:calc(100dvh - 24px);padding:26px 18px}
+  .row-i{padding:12px;gap:10px}
+}
+@media(display-mode:standalone){body{user-select:none;-webkit-tap-highlight-color:transparent}}
+
+</style>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand"><b>Tadka</b><span>beta</span></div>
+  <div class="tagline">cook what you already have</div>
+  <nav class="nav" id="nav">
+    <button data-view="next" class="on"><svg viewBox="0 0 24 24"><path d="M12 2s4 4.5 4 8a4 4 0 1 1-8 0c0-3.5 4-8 4-8z"/><path d="M8.5 15.5C7 17 7 19.5 8.5 21c1.6 1.6 5.4 1.6 7 0 1.5-1.5 1.5-4 0-5.5"/></svg>Cook next</button>
+    <button data-view="pantry"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 11.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 8z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>Pantry<span class="badge" id="bPantry">0</span></button>
+    <button data-view="recipes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>Recipes<span class="badge" id="bRecipes">17</span></button>
+    <button data-view="list"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 10.4a1.6 1.6 0 0 0 1.6 1.3h7.5a1.6 1.6 0 0 0 1.6-1.3L20 8H6"/></svg>Shopping<span class="badge" id="bList">0</span></button>
+    <button data-view="manage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.5-2-3.4-2.3.9a8 8 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.3-.9-2 3.4L4.6 11a7.9 7.9 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>Manage</button>
+  </nav>
+  <div class="rail-foot"><span id="storageStatus">Saved on this device</span> · offline ready</div>
+</aside>
+
+<main>
+  <!-- ================= COOK NEXT ================= -->
+  <section class="view on" id="v-next">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Suggestion engine</div>
+        <h1>What's for <em>dinner?</em></h1>
+        <p>Ranked by how close you are to cooking it right now. Recipes made in the last 3 days step aside.</p>
+      </div>
+    </div>
+    <div id="heroWrap"></div>
+    <div class="sec">
+      <div class="sec-head"><h3>Ready to cook</h3><span class="note" id="readyNote"></span></div>
+      <div class="grid" id="readyGrid"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-head"><h3>Almost there</h3><span class="note">missing a few items</span></div>
+      <div class="grid" id="almostGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PANTRY ================= -->
+  <section class="view" id="v-pantry">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Your inventory</div>
+        <h1>The <em>pantry</em></h1>
+        <p>Type what you have — names only, suggestions pop up as you type. Items are sorted into categories automatically; anything not used in a single recipe is flagged in amber.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="inputrow">
+        <div class="acwrap" style="flex:1"><input id="pantryInput" placeholder="e.g. potatoes, cumin, paneer..." autocomplete="off"><div class="ac" id="acList"></div></div>
+        <button class="btn btn-p" id="pantryAdd">Add</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Your pantry, sorted</h3>
+      <div class="hint">Grouped automatically — fresh produce, spices, dairy and so on.</div>
+      <div id="pantryCats"></div>
+    </div>
+  </section>
+
+  <!-- ================= RECIPES ================= -->
+  <section class="view" id="v-recipes">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Collection</div>
+        <h1>All <em>recipes</em></h1>
+        <p>Click any card for ingredients, missing items and full method.</p>
+      </div>
+      <input id="searchBox" placeholder="Search recipes or ingredients..." style="max-width:280px" autocomplete="off">
+    </div>
+    <div class="grid" id="allGrid"></div>
+  </section>
+
+  <!-- ================= SHOPPING ================= -->
+  <section class="view" id="v-list">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Buy list</div>
+        <h1>Shopping <em>list</em></h1>
+        <p>Pulled from the missing ingredients of your picks. Tick an item when bought — it jumps straight into your pantry.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="inputrow">
+        <input id="shopInput" placeholder="Add something to buy..." autocomplete="off">
+        <button class="btn btn-p" id="shopAdd">Add</button>
+      </div>
+    </div>
+    <div class="rows" id="shopRows"></div>
+  </section>
+
+  <!-- ================= MANAGE ================= -->
+  <section class="view" id="v-manage">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Kitchen admin</div>
+        <h1>Manage <em>data</em></h1>
+        <p>Add your own recipes, hide ones you never make, and back everything up.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Add / edit recipe</h3>
+      <div class="hint">Ingredients: one per line — mark optional ones by ending the line with (optional). Steps: one per line.</div>
+      <div class="fgrid">
+        <div><label>Recipe name</label><input id="cName" placeholder="Jeera Rice"></div>
+        <div><label>Image URL (optional)</label><input id="cImg" placeholder="https://..."></div>
+        <div class="full"><label>Ingredients</label><textarea id="cIng" placeholder="1 cup basmati rice&#10;1 tsp cumin seeds&#10;ghee (optional)"></textarea></div>
+        <div class="full"><label>Steps</label><textarea id="cSteps" placeholder="Heat ghee and crackle cumin.&#10;Add rice and toss."></textarea></div>
+        <div><label>Source URL (optional)</label><input id="cUrl" placeholder="https://..."></div>
+        <div style="display:flex;align-items:flex-end;gap:10px">
+          <button class="btn btn-p" id="cSave">Save recipe</button>
+          <button class="btn btn-t" id="cClear">Clear form</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Your recipes</h3>
+      <div class="hint">These live in your browser and survive app updates.</div>
+      <div class="rows" id="customRows"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Built-in recipes</h3>
+      <div class="hint">Hide any you never make — they stop showing up everywhere.</div>
+      <div class="rows" id="hiddenRows"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Cook history</h3>
+      <div class="hint">Everything you've marked as cooked. The 3-day rule reads from here.</div>
+      <div class="rows" id="histRows"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-g" id="expBtn">Export backup</button>
+        <button class="btn btn-g" id="impBtn">Import backup</button><input type="file" id="impFile" accept="application/json" style="display:none">
+        <button class="btn btn-danger" id="resetHist">Clear cook history</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= RECIPE MODAL ================= -->
+<div class="modal" id="modal">
+  <div class="veil" data-close></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- ================= COOK MODE ================= -->
+<div class="cook" id="cook">
+  <div class="cook-top">
+    <div class="ttl" id="cookTitle"></div>
+    <div class="stepno" id="cookStepNo"></div>
+  </div>
+  <div class="progress"><i id="cookProg" style="width:0%"></i></div>
+  <div class="cook-body"><div class="cook-inner" id="cookInner"></div></div>
+  <div class="cook-nav">
+    <button class="btn btn-g" id="cookPrev">Back</button>
+    <button class="btn btn-p" id="cookNextBtn">Next step</button>
+    <button class="btn btn-g" id="cookFinish">Finish &amp; log</button>
+    <button class="btn btn-t" id="cookExit">Exit</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="installPrompt" style="display:none;position:fixed;z-index:40;right:18px;bottom:18px;max-width:340px;padding:16px 18px;background:#241a12;border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow)">
+  <div style="font-family:'Fraunces',serif;font-size:18px;margin-bottom:4px">Make room for Tadka.</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Install it on your device for an app-like experience.</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-t" id="dismissInstall">Not now</button><button class="btn btn-p" id="installApp">Install app</button></div>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+========================================================= */
+const IMG = 'https://www.indianhealthyrecipes.com/wp-content/uploads/';
+const RECIPES = [
+{
+  id:'veg-wraps', name:'Veg Wraps', sub:'Whole wheat roti wraps', time:'20 min', serves:4,
+  url:'https://www.indianhealthyrecipes.com/veg-wraps-recipe-make-vegetable-wraps/',
+  img:null,
+  ing:[
+    {k:'whole-wheat-roti', d:'4 whole wheat roti or tortilla'},
+    {k:'carrot', d:'1 carrot, shredded'},
+    {k:'onion', noFlakes:true, d:'1 onion, thinly sliced'},
+    {k:'tomato', d:'1 tomato, deseeded and sliced'},
+    {k:'lettuce', alt:['cabbage'], d:'Lettuce or cabbage as desired'},
+    {k:'green-chili', d:'1 green chili, chopped', opt:true},
+    {k:'cream-cheese', alt:['yogurt'], d:'¼ cup cream cheese (or hung curd / greek yogurt / mayonnaise)'},
+    {k:'garlic', d:'1 to 2 garlic cloves, minced'},
+    {k:'lemon', d:'Lemon juice as needed'},
+    {k:'oil', d:'Olive oil for the spread'}
+  ],
+  steps:[
+    {t:'Wash and prep the veggies: slice onions and tomatoes, shred the carrot and cabbage or lettuce. Mince the garlic and chop the green chili.'},
+    {t:'Make the spread: mix cream cheese (or hung curd / greek yogurt / mayo) with mustard, pepper, chilies and garlic.'},
+    {t:'Add a little olive oil and lemon juice. Mix to a thick, spreadable consistency.'},
+    {t:'Smear the spread over each roti including the edges — this seals the wrap and keeps it from going soggy.'},
+    {t:'Layer the leafy greens first, then the shredded veggies.'},
+    {t:'Roll up tightly and stick the edges. Serve fresh — best within the hour.'}
+  ]
+},
+{
+  id:'schezwan-rice', name:'Schezwan Fried Rice', sub:'Indo-Chinese, 20 minutes', time:'25 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/schezwan-fried-rice-recipe/',
+  img:null,
+  ing:[
+    {k:'rice', d:'1½ cups basmati rice'},
+    {k:'oil', d:'1½ tbsp oil'},
+    {k:'ginger', d:'½ tbsp ginger, minced'},
+    {k:'garlic', d:'1 tbsp garlic, minced'},
+    {k:'onion', d:'1 medium onion, chopped'},
+    {k:'soya-sauce', d:'1½ tbsp soya sauce'},
+    {k:'red-chili-powder', d:'1 tbsp red chili paste / Kashmiri red chili powder'},
+    {k:'ketchup', d:'1 tbsp ketchup', opt:true},
+    {k:'sugar', d:'½ tbsp sugar'},
+    {k:'vinegar', d:'A splash of vinegar'},
+    {k:'salt', d:'½ tsp salt'},
+    {k:'carrot', d:'Chopped vegetables — carrot, beans, capsicum, cabbage', opt:true},
+    {k:'black-pepper', d:'Crushed Sichuan pepper', opt:true},
+    {k:'spring-onion', d:'Spring onion greens to finish', opt:true}
+  ],
+  steps:[
+    {t:'Rinse and soak the basmati rice 20–30 minutes. Boil in plenty of water with 1 tsp oil until al dente — grainy, not mushy. Drain, cover and keep aside.'},
+    {t:'Make red chili paste: stir Kashmiri red chili powder with a little water into a fine paste (or blend soaked dried red chilies).'},
+    {t:'Heat 1½ tbsp oil. Fry the ginger and garlic until aromatic.'},
+    {t:'Add the chopped onion and fry until golden.'},
+    {t:'Stir in soya sauce, red chili paste, ketchup (if using), sugar, vinegar and salt. Add crushed Sichuan pepper if you have it.'},
+    {t:'Toss in the chopped vegetables and stir fry on high heat.'},
+    {t:'Add the cooked rice and toss on high until everything is evenly mixed and piping hot. Finish with spring onion greens.'}
+  ]
+},
+{
+  id:'tawa-pulao', name:'Tawa Pulao', sub:'Mumbai street-style rice', time:'30 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/tawa-pulao/',
+  img:null,
+  ing:[
+    {k:'rice', d:'1½ cups cooked basmati rice (½ cup raw)'},
+    {k:'onion', d:'1 small onion, fine chopped'},
+    {k:'tomato', d:'1 large tomato, fine chopped'},
+    {k:'capsicum', d:'¼ cup bell pepper (capsicum)'},
+    {k:'potato', d:'1 small potato, diced'},
+    {k:'carrot', d:'½ small carrot, diced'},
+    {k:'green-beans', d:'2 to 3 French beans, chopped'},
+    {k:'green-peas', d:'¼ cup green peas'},
+    {k:'butter', d:'1 tbsp butter or oil'},
+    {k:'cumin-seeds', d:'½ tsp cumin seeds'},
+    {k:'ginger-garlic-paste', d:'1 tsp ginger garlic paste'},
+    {k:'pav-bhaji-masala', d:'¾ to 1 tbsp pav bhaji masala'},
+    {k:'red-chili-powder', d:'½ tsp red chili powder', opt:true},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to finish'}
+  ],
+  steps:[
+    {t:'Cook the rice until al dente and let it cool. Steam or boil the diced potato, carrot, beans and peas until just fork tender.'},
+    {t:'Heat butter in a pan (cast iron if you have one). Crackle the cumin seeds.'},
+    {t:'Add the onion and sauté until transparent. Add ginger garlic paste and fry 1 minute.'},
+    {t:'Add tomatoes and salt; sauté 5–6 minutes until mushy.'},
+    {t:'Sprinkle in pav bhaji masala and red chili powder (optional — the masala already carries heat). Mix well.'},
+    {t:'Add capsicum and sauté 2 minutes. Sprinkle 2 tbsp water and cook until the liquid evaporates.'},
+    {t:'Add the cooked veggies and rice. Toss gently on high heat until hot and evenly mixed.'},
+    {t:'Finish with coriander leaves. Serve with raita or papad.'}
+  ]
+},
+{
+  id:'lemon-rice', name:'Lemon Rice', sub:'Chitranna — under 10 min', time:'15 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/lemon-rice-recipe/',
+  img:null,
+  ing:[
+    {k:'rice', d:'4 cups cooked non-sticky rice'},
+    {k:'lemon', d:'Juice of 1–2 lemons'},
+    {k:'mustard-seeds', d:'1 tsp brown mustard seeds'},
+    {k:'chana-dal', d:'1 tsp chana dal'},
+    {k:'urad-dal', d:'1 tsp urad dal'},
+    {k:'ginger', d:'1 tsp ginger, fine chopped'},
+    {k:'green-chili', d:'1–2 green chilies (or dried red chili)'},
+    {k:'curry-leaves', d:'1 sprig curry leaves'},
+    {k:'peanuts', d:'2 tbsp peanuts'},
+    {k:'cashews', d:'2 tbsp cashews', opt:true},
+    {k:'turmeric', d:'¾ tsp turmeric'},
+    {k:'oil', d:'2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'hing', d:'Pinch of hing', opt:true}
+  ],
+  steps:[
+    {t:'Cook the rice so the grains stay separate — then spread it out to cool. Warm rice turns mushy here.'},
+    {t:'Heat oil in a pan; add mustard seeds and let them splutter.'},
+    {t:'Add chana dal and urad dal; fry until golden and nutty. Then the dried red chili, ginger, green chilies, curry leaves and hing.'},
+    {t:'Add peanuts (and cashews) and fry until golden.'},
+    {t:'Stir in the turmeric and turn off the heat.'},
+    {t:'Add the cooled rice, salt and plenty of fresh lemon juice. Toss gently without crushing the grains.'},
+    {t:'Serve warm — traditionally with a bowl of yogurt.'}
+  ]
+},
+{
+  id:'chole', name:'Chole Masala', sub:'Punjabi chickpea curry', time:'45 min (+soaking)', serves:4,
+  url:'https://www.indianhealthyrecipes.com/chole/',
+  img:null,
+  ing:[
+    {k:'chickpeas', d:'1 cup dried chickpeas (or 2½–3 cups canned)'},
+    {k:'onion', d:'1 large onion, fine chopped'},
+    {k:'tomato', d:'2 medium tomatoes, pureed'},
+    {k:'ginger', d:'1 inch ginger'},
+    {k:'garlic', d:'3–4 garlic cloves'},
+    {k:'green-chili', d:'1 green chili'},
+    {k:'chole-masala', d:'1½ tbsp chole masala powder'},
+    {k:'red-chili-powder', d:'1 tsp Kashmiri red chili powder'},
+    {k:'amchur', d:'1 tsp amchur (dried mango powder)'},
+    {k:'kasuri-methi', d:'1 tsp kasuri methi'},
+    {k:'black-cardamom', d:'1 black cardamom'},
+    {k:'green-cardamom', d:'4 green cardamoms'},
+    {k:'cinnamon', d:'1 inch cinnamon'},
+    {k:'cloves', d:'3–4 cloves'},
+    {k:'bay-leaf', d:'1 bay leaf'},
+    {k:'cumin-seeds', d:'1 tsp cumin seeds'},
+    {k:'oil', d:'2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to garnish'}
+  ],
+  steps:[
+    {t:'Rinse the chickpeas and soak in 3–4 cups water overnight (or at least 8 hours). Drain and rinse.'},
+    {t:'Make a tea decoction (or use a tea bag / dried amla) and pour it over the chickpeas with 1 cup water — this gives the classic dark color and depth. Add the whole spices and pressure cook until soft.'},
+    {t:'Heat oil; crackle cumin seeds and the remaining whole spices. Add onion and sauté until deep golden.'},
+    {t:'Add ginger garlic and green chili; sauté until the raw smell disappears.'},
+    {t:'Add tomatoes and salt; cook until mushy and the oil starts to separate.'},
+    {t:'Stir in chole masala, red chili powder and amchur. Cook 1–2 minutes.'},
+    {t:'Add the cooked chickpeas with their liquid. Simmer until the gravy thickens and the flavors meld.'},
+    {t:'Crush kasuri methi over the top, garnish with coriander. Serve with bhatura, poori or rice.'}
+  ]
+},
+{
+  id:'gobhi-masala', name:'Gobi Masala', sub:'Creamy cauliflower curry', time:'40 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/gobhi-masala-recipe-cauliflower-masala-curry-north-indian-style/',
+  img:null,
+  ing:[
+    {k:'cauliflower', d:'250 g cauliflower florets'},
+    {k:'onion', d:'½ cup onion, very fine chopped'},
+    {k:'ginger', d:'¾ tsp ginger, grated'},
+    {k:'garlic', d:'2 garlic cloves, minced'},
+    {k:'green-chili', d:'1 green chili', opt:true},
+    {k:'tomato', d:'¾–1 cup ripe tomatoes (2 medium)'},
+    {k:'cashews', d:'10 cashew nuts (or almonds)'},
+    {k:'coriander-leaves', d:'1 tbsp coriander leaves'},
+    {k:'cardamom-powder', d:'¼ tsp green cardamom powder'},
+    {k:'red-chili-powder', d:'½ tsp Kashmiri red chili powder'},
+    {k:'garam-masala', d:'½–¾ tsp garam masala'},
+    {k:'coriander-powder', d:'¾–1 tsp coriander powder'},
+    {k:'cumin-powder', d:'¼ tsp cumin powder'},
+    {k:'turmeric', d:'⅛ tsp turmeric'},
+    {k:'kasuri-methi', d:'1 tsp kasuri methi'},
+    {k:'oil', d:'1½–2 tbsp oil'},
+    {k:'salt', d:'⅓ tsp sea salt'}
+  ],
+  steps:[
+    {t:'Prep: rinse the cauliflower florets, fine chop the onion, mince ginger and garlic, slit the green chili.'},
+    {t:'Blend the tomatoes with soaked cashews, coriander leaves and cardamom powder into a very smooth puree — no water.'},
+    {t:'Heat oil and sauté the cauliflower on medium-high until slightly golden and aromatic (7–8 minutes). Remove to a plate.'},
+    {t:'In the same pan, sauté the onions until golden (6–7 minutes), then the ginger, garlic and green chili for a minute.'},
+    {t:'Deglaze with 2 tbsp water. Stir in salt and all the ground spices: turmeric, red chili, garam masala, coriander and cumin.'},
+    {t:'Pour in the tomato-cashew puree. Cover partially and cook until the raw tomato smell is gone and the masala turns thick.'},
+    {t:'Add the sautéed cauliflower and simmer gently in the masala until done to your liking.'},
+    {t:'Finish with crushed kasuri methi and coriander leaves. Serve with rice or roti.'}
+  ]
+},
+{
+  id:'red-lentil-curry', name:'Red Lentil Curry', sub:'Creamy masoor dal curry', time:'40 min', serves:4,
+  url:'https://www.indianhealthyrecipes.com/red-lentil-curry/',
+  img:null,
+  ing:[
+    {k:'red-lentils', d:'1 cup red lentils (masoor dal)'},
+    {k:'onion', d:'1 medium onion, fine chopped'},
+    {k:'garlic', d:'3 garlic cloves'},
+    {k:'ginger', d:'½ inch ginger'},
+    {k:'green-chili', d:'1 green chili', opt:true},
+    {k:'tomato', d:'3 medium tomatoes, pureed'},
+    {k:'red-chili-powder', d:'½ tsp Kashmiri chili powder'},
+    {k:'garam-masala', d:'¾–1 tsp garam masala'},
+    {k:'curry-powder', d:'1 tbsp mild curry powder (or coriander + cumin + turmeric)'},
+    {k:'kasuri-methi', d:'2 tsp kasuri methi'},
+    {k:'cinnamon', d:'3 inch cinnamon piece'},
+    {k:'cumin-seeds', d:'½ tsp cumin seeds'},
+    {k:'curry-leaves', d:'A few curry leaves'},
+    {k:'cream', d:'⅓ cup coconut milk / cream / yogurt', opt:true},
+    {k:'oil', d:'2–3 tbsp oil or ghee'},
+    {k:'salt', d:'1 tsp salt'}
+  ],
+  steps:[
+    {t:'Rinse the red lentils and cook in 2½ cups water until just tender (about 10 minutes). Skim the froth.'},
+    {t:'Meanwhile chop the onion, garlic, ginger, green chili and tomatoes.'},
+    {t:'Heat oil/ghee. Add cinnamon and cumin seeds, then onions, green chilies and curry leaves. Sauté until golden (about 8 minutes).'},
+    {t:'Add ginger garlic and sauté briefly; then tomatoes and salt. Cook until mushy.'},
+    {t:'Stir in chili powder, garam masala and curry powder. Cook 1–2 minutes until fragrant.'},
+    {t:'Add the cooked lentils with their water. Simmer to a creamy consistency, adding hot water as needed.'},
+    {t:'Crush kasuri methi over the top and stir in coconut milk / cream / yogurt if using.'},
+    {t:'Serve hot with rice, millets or flatbread.'}
+  ]
+},
+{
+  id:'tawa-aloo', name:'Tawa Aloo', sub:'Crispy potato fry', time:'25 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/tawa-aloo-potato-fry/',
+  img:null,
+  ing:[
+    {k:'potato', d:'250 g potatoes, cubed'},
+    {k:'mustard-seeds', d:'¼ tsp mustard seeds'},
+    {k:'cumin-seeds', d:'½ tsp cumin seeds'},
+    {k:'urad-dal', d:'½ tsp urad dal'},
+    {k:'dried-red-chili', d:'1 dried red chili'},
+    {k:'garlic', d:'1–2 garlic cloves, crushed'},
+    {k:'curry-leaves', d:'1 sprig curry leaves'},
+    {k:'turmeric', d:'⅛ tsp turmeric'},
+    {k:'red-chili-powder', d:'½ tsp red chili powder'},
+    {k:'garam-masala', d:'¼–½ tsp garam masala'},
+    {k:'oil', d:'1½–2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'}
+  ],
+  steps:[
+    {t:'Peel and cube the potatoes; keep them immersed in water until needed. Crush the garlic and rinse the curry leaves.'},
+    {t:'Heat oil. Add mustard seeds, cumin seeds and urad dal. When the urad turns light golden, add the dried red chili, garlic and curry leaves.'},
+    {t:'Drain and add the potatoes — make sure the pan is hot so they don\u2019t stick. Sprinkle turmeric.'},
+    {t:'Fry 3–4 minutes without moving them too much.'},
+    {t:'For crisp potatoes, cook uncovered until fork tender. For softer potatoes, cover and cook on low — sprinkle water if the pan dries out.'},
+    {t:'Add red chili powder and garam masala. Mix and fry a few more minutes.'},
+    {t:'Taste, adjust salt, and serve with rice and rasam — or wrapped in roti.'}
+  ]
+},
+{
+  id:'matar-paneer', name:'Matar Paneer', sub:'Restaurant-style peas & paneer', time:'45 min', serves:4,
+  url:'https://www.indianhealthyrecipes.com/matar-paneer-mutter-masala/',
+  img:IMG+'2022/04/matar-paneer.jpg',
+  ing:[
+    {k:'paneer', d:'200–250 g paneer, cubed'},
+    {k:'green-peas', d:'1 cup green peas'},
+    {k:'onion', d:'1 large onion, cubed'},
+    {k:'tomato', d:'1½–1¾ cups chopped tomatoes'},
+    {k:'ginger', d:'1 inch ginger'},
+    {k:'garlic', d:'3 garlic cloves'},
+    {k:'cumin-seeds', d:'¾ tsp cumin seeds'},
+    {k:'green-cardamom', d:'1–2 green cardamoms', opt:true},
+    {k:'cashews', d:'12 cashew nuts'},
+    {k:'yogurt', d:'¼ cup plain yogurt', opt:true},
+    {k:'red-chili-powder', d:'Kashmiri red chili powder to taste'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'coriander-powder', d:'1 tsp coriander powder'},
+    {k:'kasuri-methi', d:'½ tsp kasuri methi'},
+    {k:'oil', d:'1½ tbsp oil or ghee'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to finish'}
+  ],
+  steps:[
+    {t:'Heat 1 tbsp oil. Add green cardamom (optional), cumin seeds, ginger and garlic. Sauté just one minute.', img:IMG+'2021/12/matar-paneer-001-.jpg'},
+    {t:'Add the cubed onions and sauté 5–6 minutes until pink to light golden.', img:IMG+'2021/12/matar-paneer-003-.jpg'},
+    {t:'Add tomatoes, ½ tsp salt and the cashews. Sauté 2–3 minutes, then cover and cook until everything turns mushy.', img:IMG+'2021/12/matar-paneer-005-.jpg'},
+    {t:'Cool the mixture completely, then blend to a silky-smooth puree — yogurt or tomato paste optional here.', img:IMG+'2021/12/matar-paneer-008-.jpg'},
+    {t:'Heat 1½ tbsp oil/ghee in a pan (a small cardamom and cinnamon stick optional). Pour in the puree and cook until thick and glossy.'},
+    {t:'Stir in red chili powder, garam masala, coriander powder and salt. Adjust consistency with water.'},
+    {t:'Add the green peas and paneer cubes. Simmer gently until the peas are tender and the paneer is soft.'},
+    {t:'Finish with crushed kasuri methi and coriander leaves. Serve with rice or naan.'}
+  ]
+},
+{
+  id:'palak-paneer', name:'Palak Paneer', sub:'Silky spinach & paneer', time:'35 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/palak-paneer-recipe-easy-paneer-recipes-step-by-step-pics/',
+  img:IMG+'2022/04/palak-paneer-recipe.jpg',
+  ing:[
+    {k:'spinach', d:'2 cups packed spinach leaves (100–120 g)'},
+    {k:'paneer', d:'200 g paneer, cubed'},
+    {k:'green-chili', d:'1–2 green chilies'},
+    {k:'cashews', d:'8–10 cashew nuts'},
+    {k:'onion', d:'1 medium onion, fine chopped'},
+    {k:'tomato', d:'1 small tomato, chopped'},
+    {k:'ginger', d:'½ inch ginger'},
+    {k:'garlic', d:'2 garlic cloves'},
+    {k:'cumin-seeds', d:'½ tsp cumin seeds'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'cream', d:'2–3 tbsp cream', opt:true},
+    {k:'oil', d:'1 tbsp oil or ghee'},
+    {k:'salt', d:'Salt to taste'}
+  ],
+  steps:[
+    {t:'Clean the spinach well and avoid thick mature stems — they make the gravy bitter. Rinse thoroughly.', img:IMG+'2013/03/palak-paneer-001.jpg'},
+    {t:'Heat ½ tbsp oil and add the chopped green chilies — this recipe uses no red chili powder, so make the chilies count.', img:IMG+'2020/07/palak-paneer-001.jpg'},
+    {t:'Add the spinach and cashews. Sauté just 2–3 minutes until wilted — do not overcook. Cool and blend to a smooth puree.'},
+    {t:'Heat oil/ghee in a pan; add cumin seeds, then the onion. Sauté until golden.'},
+    {t:'Add ginger garlic and sauté briefly; then the tomato. Cook until soft.'},
+    {t:'Pour in the spinach puree with salt and garam masala. Simmer briefly — avoid a hard boil, it dulls the green.'},
+    {t:'Add paneer cubes and simmer 2–3 minutes. Stir in cream if you like it richer.'},
+    {t:'Serve hot with roti, naan or rice.'}
+  ]
+},
+{
+  id:'rajma', name:'Rajma Masala', sub:'Kidney bean curry — rajma chawal', time:'45 min (+soaking)', serves:4,
+  url:'https://www.indianhealthyrecipes.com/rajma-recipe-rajma-masala-recipe/',
+  img:null,
+  ing:[
+    {k:'kidney-beans', d:'1 cup dried rajma (or 2 cans red kidney beans)'},
+    {k:'onion', d:'1 cup fine chopped onion'},
+    {k:'tomato', d:'1½ cups tomato puree'},
+    {k:'green-chili', d:'1 green chili'},
+    {k:'ginger', d:'1 inch ginger'},
+    {k:'garlic', d:'3 garlic cloves'},
+    {k:'cumin-seeds', d:'1 tsp cumin seeds'},
+    {k:'turmeric', d:'¼ tsp turmeric'},
+    {k:'red-chili-powder', d:'1 tsp Kashmiri red chili powder'},
+    {k:'coriander-powder', d:'1 tsp coriander powder'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'oil', d:'2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to garnish'}
+  ],
+  steps:[
+    {t:'Rinse the rajma and soak in 4 cups water for 8–12 hours (cover loosely — beans need air). Drain and rinse.'},
+    {t:'Pressure cook with 1½ cups water until soft but holding shape (4–5 whistles, or 12–16 minutes in an Instant Pot).'},
+    {t:'Heat oil; crackle cumin seeds. Add the onion and sauté until deep golden.'},
+    {t:'Add ginger garlic and green chili; sauté until the raw smell disappears.'},
+    {t:'Add tomato puree, salt, turmeric, red chili and coriander powder. Cook until the oil separates.'},
+    {t:'Stir in garam masala, then add the cooked rajma with its cooking liquid.'},
+    {t:'Simmer until the gravy thickens — let some beans break down, that\u2019s what gives body.'},
+    {t:'Garnish with coriander leaves. Serve over basmati rice — rajma chawal.'}
+  ]
+},
+{
+  id:'chana-dal', name:'Chana Dal', sub:'Bengal gram with special tadka', time:'45 min', serves:4,
+  url:'https://www.indianhealthyrecipes.com/chana-dal-recipe/',
+  img:null,
+  ing:[
+    {k:'chana-dal', d:'1 cup chana dal (split chickpeas)'},
+    {k:'bay-leaf', d:'1 bay leaf'},
+    {k:'cumin-seeds', d:'1 tsp cumin seeds'},
+    {k:'dried-red-chili', d:'1–2 dried red chilies'},
+    {k:'black-cardamom', d:'1 black cardamom'},
+    {k:'green-cardamom', d:'2 green cardamoms'},
+    {k:'cinnamon', d:'1 inch cinnamon'},
+    {k:'onion', d:'1 onion, fine chopped'},
+    {k:'tomato', d:'2 tomatoes, chopped'},
+    {k:'ginger', d:'1 inch ginger'},
+    {k:'garlic', d:'3–4 garlic cloves'},
+    {k:'green-chili', d:'1–2 green chilies'},
+    {k:'red-chili-powder', d:'Kashmiri red chili powder to taste'},
+    {k:'turmeric', d:'¼ tsp turmeric'},
+    {k:'coriander-powder', d:'1 tsp coriander powder'},
+    {k:'cumin-powder', d:'½ tsp cumin powder'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'kasuri-methi', d:'1 tsp kasuri methi'},
+    {k:'amchur', d:'½ tsp amchur'},
+    {k:'hing', d:'⅛ tsp hing', opt:true},
+    {k:'ghee', d:'1 tbsp ghee for tadka', opt:true},
+    {k:'oil', d:'1–2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to garnish'}
+  ],
+  steps:[
+    {t:'Rinse the chana dal (soak in hot water 30 minutes if you have no pressure cooker).'},
+    {t:'Pressure cook with turmeric and water until tender but not mushy (about 4 whistles).'},
+    {t:'Heat oil. Add bay leaf, cumin seeds, dried red chilies and the whole spices — black & green cardamom, cinnamon.'},
+    {t:'Add onions and sauté until golden. Then ginger, garlic and green chilies.'},
+    {t:'Add tomatoes, salt and ground spices (red chili, coriander, cumin, turmeric). Cook until soft and oil separates.'},
+    {t:'Stir in kasuri methi and amchur; add the cooked dal. Simmer until some lentils break down and thicken it — add hot water as needed.'},
+    {t:'For the special tadka: heat ghee, add cumin seeds, hing, a dried red chili and crushed garlic. Pour over the dal just before serving.'},
+    {t:'Garnish with coriander leaves. Serve with rice or roti.'}
+  ]
+},
+{
+  id:'dal-fry', name:'Dal Fry', sub:'Restaurant-style toor dal', time:'35 min', serves:4,
+  url:'https://www.indianhealthyrecipes.com/dal-fry-recipe/',
+  img:null,
+  ing:[
+    {k:'toor-dal', d:'1 cup toor dal (or ¾ cup toor + ¼ cup moong dal)'},
+    {k:'mustard-seeds', d:'½ tsp mustard seeds', opt:true},
+    {k:'cumin-seeds', d:'½–¾ tsp cumin seeds'},
+    {k:'dried-red-chili', d:'1 dried red chili', opt:true},
+    {k:'hing', d:'⅛ tsp hing', opt:true},
+    {k:'curry-leaves', d:'1 sprig curry leaves', opt:true},
+    {k:'onion', d:'1 medium onion, fine chopped'},
+    {k:'green-chili', d:'1–2 green chilies'},
+    {k:'tomato', d:'2 tomatoes, chopped'},
+    {k:'ginger', d:'1 inch ginger'},
+    {k:'garlic', d:'3 garlic cloves'},
+    {k:'turmeric', d:'¼ tsp turmeric'},
+    {k:'red-chili-powder', d:'½ tsp red chili powder'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'ghee', d:'1½ tbsp ghee or oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to finish'}
+  ],
+  steps:[
+    {t:'Rinse the dal well. Pressure cook with 2½ cups water until soft, then mash until smooth.'},
+    {t:'Heat ghee/oil. Add mustard seeds (optional), cumin seeds, dried red chili, hing and curry leaves. Let everything splutter.'},
+    {t:'Add the onion and green chilies. Sauté until golden.'},
+    {t:'Add ginger garlic and tomatoes; cook until the tomatoes turn soft and mushy.'},
+    {t:'Stir in turmeric, red chili powder and garam masala. Cook 30 seconds.'},
+    {t:'Pour in the cooked dal with salt and hot water to your preferred consistency. Simmer 5–8 minutes.'},
+    {t:'Finish with coriander leaves and a tiny drizzle of ghee. Serve with rice or jeera rice.'}
+  ]
+},
+{
+  id:'aloo-gobi', name:'Aloo Gobi', sub:'Potato & cauliflower stir fry', time:'35 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/aloo-gobi-recipe/',
+  img:IMG+'2022/03/aloo-gobi-gravy.jpg',
+  ing:[
+    {k:'potato', d:'2 medium potatoes, cubed'},
+    {k:'cauliflower', d:'2 cups cauliflower florets'},
+    {k:'onion', d:'1 medium onion, fine chopped'},
+    {k:'tomato', d:'2 medium tomatoes, fine chopped'},
+    {k:'ginger', d:'½ tbsp ginger, minced'},
+    {k:'garlic', d:'½ tbsp garlic, minced'},
+    {k:'green-chili', d:'1 green chili', opt:true},
+    {k:'cumin-seeds', d:'½ tsp cumin seeds'},
+    {k:'turmeric', d:'¼ tsp turmeric'},
+    {k:'red-chili-powder', d:'½ tsp red chili powder'},
+    {k:'garam-masala', d:'½ tsp garam masala'},
+    {k:'oil', d:'2 tbsp oil'},
+    {k:'salt', d:'Salt to taste'},
+    {k:'coriander-leaves', d:'Coriander leaves to finish'}
+  ],
+  steps:[
+    {t:'Prep: cube the potatoes (keep them in water), cut the cauliflower into florets, chop onion and tomatoes, mince ginger and garlic.'},
+    {t:'Heat 2 tbsp oil in a heavy pan. Add cumin seeds — when they sizzle, add ginger and garlic. Sauté just 30 seconds.', img:IMG+'2019/03/aloo-gobi-002.jpg'},
+    {t:'Add the chopped onion and green chili. Sauté until the onions turn transparent.', img:IMG+'2019/03/aloo-gobi-003.jpg'},
+    {t:'Drain the potatoes and add them. Sauté 2–3 minutes.', img:IMG+'2019/03/aloo-gobi-004.jpg'},
+    {t:'Cover and cook until the potatoes are half done, 8–9 minutes. Sprinkle water if the pan dries out.', img:IMG+'2019/03/aloo-gobi-005.jpg'},
+    {t:'Add the cauliflower with turmeric, red chili powder and salt. Stir fry until both vegetables are cooked but the cauliflower still has a slight crunch.'},
+    {t:'Finish with garam masala and coriander leaves. Serve hot with roti or rice.'}
+  ]
+},
+{
+  id:'achari-paneer', name:'Achari Paneer', sub:'Pickling-spice paneer curry', time:'40 min', serves:3,
+  url:'https://www.indianhealthyrecipes.com/achari-paneer-masala-recipe/',
+  img:null,
+  ing:[
+    {k:'paneer', d:'250 g paneer, cubed'},
+    {k:'coriander-seeds', d:'1 tbsp coriander seeds'},
+    {k:'cumin-seeds', d:'1 tsp cumin seeds'},
+    {k:'dried-red-chili', d:'2 dried red chilies'},
+    {k:'mustard-seeds', d:'½ tsp mustard seeds'},
+    {k:'fennel-seeds', d:'1 tbsp fennel seeds'},
+    {k:'fenugreek-seeds', d:'1 pinch methi (fenugreek) seeds'},
+    {k:'tomato', d:'½ cup ripe tomatoes'},
+    {k:'capsicum', d:'¼ cup green or red bell pepper'},
+    {k:'yogurt', d:'⅓ cup curd'},
+    {k:'kalonji', d:'½ tsp kalonji (onion seeds)'},
+    {k:'hing', d:'⅛ tsp hing'},
+    {k:'onion', d:'½ cup onion, fine chopped'},
+    {k:'ginger-garlic-paste', d:'1 tsp ginger garlic paste'},
+    {k:'turmeric', d:'⅛ tsp turmeric'},
+    {k:'red-chili-powder', d:'¾ tsp Kashmiri chili powder'},
+    {k:'sugar', d:'1 tsp sugar'},
+    {k:'oil', d:'2 tbsp mustard oil (or any oil)'},
+    {k:'salt', d:'½ tsp salt'}
+  ],
+  steps:[
+    {t:'Grind the achari masala: coriander seeds, cumin seeds, dried red chilies, mustard seeds, fennel seeds and a pinch of methi seeds — to a fine powder.'},
+    {t:'Blend the tomato and capsicum to a fine puree — the bell pepper is the restaurant trick that gives this its peppery depth.'},
+    {t:'Whisk the curd very smooth and keep it at room temperature.'},
+    {t:'Heat mustard oil in a pan. Add the kalonji and hing.'},
+    {t:'When the kalonji sizzles, add the onion. Sauté until golden, then the ginger garlic paste for a minute.'},
+    {t:'Lower the heat. Add the achari masala and sauté 1–2 minutes — do not over-fry or it turns bitter.'},
+    {t:'Pour in the capsicum-tomato puree and sauté until the moisture evaporates. Add turmeric, chili powder, sugar and salt.'},
+    {t:'Lower the heat further and stir in the whisked curd. Cook gently — never boil hard or it will split.'},
+    {t:'Add the paneer (and a splash of water if needed). Simmer 2–3 minutes. Stir in a teaspoon of pickle for extra punch. Serve with roti or rice.'}
+  ]
+},
+{
+  id:'hakka-noodles', name:'Hakka Noodles', sub:'Restaurant-style Indo-Chinese stir fry', time:'40 min', serves:2,
+  url:'https://www.indianhealthyrecipes.com/hakka-noodles-recipe/',
+  img:IMG+'2021/07/hakka-noodles-recipe.jpg',
+  ing:[
+    {k:'noodles', d:'1 pack (150 g) hakka noodles, egg noodles or any noodles'},
+    {k:'oil', d:'2¼ tbsp oil (high smoke point)'},
+    {k:'garlic', d:'1 tbsp garlic, chopped finely'},
+    {k:'ginger', d:'½ tbsp ginger, chopped finely', opt:true},
+    {k:'spring-onion', d:'2–3 spring onions, whites and greens separated'},
+    {k:'onion', d:'1 small onion, sliced thin'},
+    {k:'green-chili', d:'1 green chili, chopped', opt:true},
+    {k:'carrot', d:'1 small carrot, julienned'},
+    {k:'capsicum', d:'½–¾ cup capsicum (bell pepper), julienned'},
+    {k:'green-beans', d:'6 French beans, chopped finely', opt:true},
+    {k:'cabbage', d:'½ cup cabbage, finely shredded', opt:true},
+    {k:'soya-sauce', d:'1¼ tbsp soya sauce (or tamari)'},
+    {k:'vinegar', d:'1 tsp rice vinegar (or apple cider vinegar)'},
+    {k:'black-pepper', d:'¼ tsp black or white pepper'},
+    {k:'salt', d:'¼–½ tsp salt'},
+    {k:'hot-sauce', d:'1 tbsp hot sauce or chili garlic sauce', opt:true},
+    {k:'chili-oil', d:'½–1 tbsp chili oil', opt:true}
+  ],
+  steps:[
+    {t:'Prep everything first: chop the garlic and ginger, separate the spring onion whites and greens, slice the onion and julienne the carrot and capsicum — thin and long, to match the noodles.'},
+    {t:'Bring 8 cups of water to a rolling boil. Add the noodles and cook al dente (a little undercooked), following the pack timings. Do not overcook.', img:IMG+'2020/03/hakka-noodles-001.jpg'},
+    {t:'Drain, rinse under running water to remove starch and drain completely. Toss with ¼ tbsp oil so the noodles do not clump. Set aside.', img:IMG+'2020/03/hakka-noodles-002.jpg'},
+    {t:'In a small bowl mix the soya sauce, vinegar, and the hot sauce and chili oil if using. Keep aside.'},
+    {t:'Heat a wok on high heat and add the oil, coating the whole wok. Add garlic and ginger and fry just 30 seconds, then the spring onion whites and green chili for 30 seconds more.', img:IMG+'2020/03/hakka-noodles-003.jpg'},
+    {t:'Add the sliced onion and fry about 1 minute until it turns transparent.', img:IMG+'2020/03/hakka-noodles-004.jpg'},
+    {t:'Add carrot, capsicum, cabbage and beans. Stir fry 1–2 minutes on high heat — the veggies should stay crunchy.', img:IMG+'2020/03/hakka-noodles-005.jpg'},
+    {t:'Add the noodles and salt and pour the sauce mixture all over.', img:IMG+'2020/03/hakka-noodles-006.jpg'},
+    {t:'Toss well and fry another 1–2 minutes on high. Taste and adjust salt and sauces, then add the pepper and spring onion greens.', img:IMG+'2020/03/hakka-noodles-007.jpg'},
+    {t:'Serve hot — traditionally with gobi manchurian or chili paneer.'}
+  ]
+},
+{
+  id:'red-sauce-pasta', name:'Red Sauce Pasta', sub:'Roasted tomato pasta, kid friendly', time:'30 min', serves:2,
+  url:'https://www.indianhealthyrecipes.com/red-sauce-pasta-recipe-toddlers-kids/',
+  img:IMG+'2023/05/red-sauce-pasta-recipe.jpg',
+  ing:[
+    {k:'pasta', d:'1½ cups (120 g) fusilli or any pasta (about 1 cup penne / macaroni)'},
+    {k:'oil', d:'2–3 tbsp extra virgin olive oil'},
+    {k:'salt', d:'1 tsp salt to cook the pasta, plus more to season'},
+    {k:'garlic', d:'3–4 garlic cloves (1 tbsp), fine chopped'},
+    {k:'onion', d:'¼ cup shallots or onion, finely chopped'},
+    {k:'tomato', d:'250 g tomatoes (2 medium, diced)'},
+    {k:'capsicum', d:'½ cup (70 g) red bell pepper (or white onion)', opt:true},
+    {k:'chili-flakes', alt:['red-chili-powder'], d:'½–1 tsp red chili flakes (less for kids)'},
+    {k:'italian-herbs', d:'½ tsp mixed Italian herbs or oregano (or 3–4 fresh basil leaves)'},
+    {k:'black-pepper', d:'¼ tsp freshly crushed black pepper, plus more to garnish', opt:true},
+    {k:'cheese', d:'Grated parmesan to garnish', opt:true}
+  ],
+  steps:[
+    {t:'Spread the tomatoes and bell peppers on a tray with 1 tbsp oil and bake 15 minutes at 220 °C / 425 °F until soft — or pan fry on medium high for 5–6 minutes until blistered, or air fry 9 minutes at 200 °C.', img:IMG+'2024/04/red-sauce-pasta-01.jpg'},
+    {t:'Let them cool, then blend to a smooth sauce with the chili flakes.', img:IMG+'2024/04/red-sauce-pasta-04.jpg'},
+    {t:'Bring 6 cups of water to a rolling boil, add the pasta and salt and cook al dente per the pack timings (about 11 minutes).', img:IMG+'2024/04/red-sauce-pasta-02.jpg'},
+    {t:'Reserve ½ cup of the pasta water, then drain the pasta. Cover and keep aside.', img:IMG+'2024/04/red-sauce-pasta-06.jpg'},
+    {t:'Heat oil in a pan, add the garlic and sauté a minute. Add the onion and sauté until transparent.', img:IMG+'2024/04/red-sauce-pasta-07.jpg'},
+    {t:'Pour in the tomato puree and sauté 3–4 minutes, then add the reserved pasta water.', img:IMG+'2024/04/red-sauce-pasta-09.jpg'},
+    {t:'Cook another 3–4 minutes until thick. Add the herbs, black pepper and salt. Taste — add a little sugar if the sauce is too tart.', img:IMG+'2024/04/red-sauce-pasta-10.jpg'},
+    {t:'Stir the pasta into the red sauce and toss until coated.', img:IMG+'2024/04/red-sauce-pasta-11.jpg'},
+    {t:'Garnish with black pepper or parmesan and serve hot.', img:IMG+'2024/04/red-sauce-pasta-12.jpg'}
+  ]
+}
+];
+
+/* alias map: phrase -> canonical key */
+const ALIASES = {
+'potato':'potato','potatoes':'potato','aloo':'potato',
+'cauliflower':'cauliflower','gobi':'cauliflower','gobhi':'cauliflower',
+'onion':'onion','onions':'onion','pyaz':'onion','shallot':'onion','shallots':'onion',
+'tomato':'tomato','tomatoes':'tomato','tamatar':'tomato','tomato puree':'tomato','tomato paste':'tomato',
+'ginger':'ginger','adrak':'ginger',
+'garlic':'garlic','lehsun':'garlic','lahsun':'garlic','garlic cloves':'garlic',
+'green chili':'green-chili','green chilli':'green-chili','green chilies':'green-chili','green chillies':'green-chili','hari mirch':'green-chili','serrano':'green-chili','chili':'green-chili','chilli':'green-chili','chilies':'green-chili','chillies':'green-chili','red chili paste':'red-chili-powder','bay leaves':'bay-leaf',
+'spinach':'spinach','palak':'spinach',
+'capsicum':'capsicum','bell pepper':'capsicum','bell peppers':'capsicum','shimla mirch':'capsicum',
+'carrot':'carrot','carrots':'carrot','gajar':'carrot',
+'green beans':'green-beans','french beans':'green-beans','beans':'green-beans','spring onion':'spring-onion','spring onions':'spring-onion','scallion':'spring-onion','scallions':'spring-onion',
+'cabbage':'cabbage','patta gobhi':'cabbage',
+'lettuce':'lettuce',
+'green peas':'green-peas','peas':'green-peas','matar':'green-peas','mutter':'green-peas',
+'lemon':'lemon','lemons':'lemon','nimbu':'lemon','lemon juice':'lemon','lime':'lemon',
+'curry leaves':'curry-leaves','kadi patta':'curry-leaves',
+'coriander leaves':'coriander-leaves','coriander':'coriander-leaves','cilantro':'coriander-leaves','dhania':'coriander-leaves','hara dhania':'coriander-leaves',
+'cumin seeds':'cumin-seeds','cumin':'cumin-seeds','jeera':'cumin-seeds',
+'mustard seeds':'mustard-seeds','mustard':'mustard-seeds','rai':'mustard-seeds','sarson':'mustard-seeds',
+'kalonji':'kalonji','onion seeds':'kalonji','nigella seeds':'kalonji',
+'fenugreek seeds':'fenugreek-seeds','methi seeds':'fenugreek-seeds',
+'fennel seeds':'fennel-seeds','saunf':'fennel-seeds',
+'coriander seeds':'coriander-seeds','sabut dhania':'coriander-seeds',
+'dried red chili':'dried-red-chili','dried red chilies':'dried-red-chili','dry red chili':'dried-red-chili','dry red chilies':'dried-red-chili',
+'bay leaf':'bay-leaf','tej patta':'bay-leaf',
+'black cardamom':'black-cardamom','badi elaichi':'black-cardamom',
+'green cardamom':'green-cardamom','cardamom':'green-cardamom','elaichi':'green-cardamom','cardamom pods':'green-cardamom',
+'cardamom powder':'cardamom-powder','green cardamom powder':'cardamom-powder','elaichi powder':'cardamom-powder',
+'cinnamon':'cinnamon','dalchini':'cinnamon',
+'cloves':'cloves','clove':'cloves','laung':'cloves',
+'hing':'hing','asafoetida':'hing',
+'black pepper':'black-pepper','pepper':'black-pepper','kali mirch':'black-pepper','pepper powder':'black-pepper',
+'turmeric':'turmeric','haldi':'turmeric',
+'red chili powder':'red-chili-powder','red chilli powder':'red-chili-powder','kashmiri red chili powder':'red-chili-powder','kashmiri chili powder':'red-chili-powder','chili powder':'red-chili-powder','chilli powder':'red-chili-powder','paprika':'red-chili-powder','lal mirch':'red-chili-powder',
+'garam masala':'garam-masala',
+'coriander powder':'coriander-powder','dhania powder':'coriander-powder',
+'cumin powder':'cumin-powder','jeera powder':'cumin-powder','bhuna jeera':'cumin-powder',
+'kasuri methi':'kasuri-methi','dried fenugreek leaves':'kasuri-methi','fenugreek leaves':'kasuri-methi',
+'amchur':'amchur','amchur powder':'amchur','dry mango powder':'amchur','mango powder':'amchur',
+'chaat masala':'chaat-masala',
+'pav bhaji masala':'pav-bhaji-masala',
+'chole masala':'chole-masala','chana masala':'chole-masala','chole masala powder':'chole-masala',
+'curry powder':'curry-powder',
+'oil':'oil','cooking oil':'oil','mustard oil':'oil','olive oil':'oil','vegetable oil':'oil','sunflower oil':'oil',
+'ghee':'ghee','clarified butter':'ghee',
+'butter':'butter',
+'water':'water',
+'yogurt':'yogurt','curd':'yogurt','dahi':'yogurt','hung curd':'yogurt','greek yogurt':'yogurt','plain yogurt':'yogurt',
+'cream':'cream','fresh cream':'cream','heavy cream':'cream','malai':'cream',
+'cream cheese':'cream-cheese',
+'coconut milk':'coconut-milk','coconut cream':'coconut-milk',
+'vinegar':'vinegar',
+'soya sauce':'soya-sauce','soy sauce':'soya-sauce','soy':'soya-sauce',
+'ketchup':'ketchup','tomato ketchup':'ketchup','tomato sauce':'ketchup',
+'salt':'salt','namak':'salt','sea salt':'salt',
+'sugar':'sugar','chini':'sugar',
+'rice':'rice','basmati rice':'rice','basmati':'rice','chawal':'rice','jasmine rice':'rice',
+'whole wheat roti':'whole-wheat-roti','roti':'whole-wheat-roti','rotis':'whole-wheat-roti','chapati':'whole-wheat-roti','phulka':'whole-wheat-roti','tortilla':'whole-wheat-roti','tortillas':'whole-wheat-roti',
+'chickpeas':'chickpeas','chickpea':'chickpeas','chole':'chickpeas','kabuli chana':'chickpeas','garbanzo beans':'chickpeas','garbanzo':'chickpeas',
+'kidney beans':'kidney-beans','rajma':'kidney-beans','red kidney beans':'kidney-beans',
+'chana dal':'chana-dal','bengal gram':'chana-dal','split chickpeas':'chana-dal','gram dal':'chana-dal','yellow gram':'chana-dal',
+'toor dal':'toor-dal','arhar dal':'toor-dal','split pigeon peas':'toor-dal','toovar dal':'toor-dal',
+'moong dal':'moong-dal','yellow moong dal':'moong-dal',
+'urad dal':'urad-dal','black gram dal':'urad-dal',
+'red lentils':'red-lentils','red lentil':'red-lentils','masoor dal':'red-lentils','masoor':'red-lentils','brown lentils':'red-lentils',
+'paneer':'paneer','indian cottage cheese':'paneer','cottage cheese':'paneer',
+'cashews':'cashews','cashew':'cashews','kaju':'cashews',
+'peanuts':'peanuts','peanut':'peanuts','moongphali':'peanuts','groundnuts':'peanuts',
+'ginger garlic paste':'ginger-garlic-paste','ginger-garlic paste':'ginger-garlic-paste',
+'dry onion flakes':'onion-flakes','dried onion flakes':'onion-flakes','onion flakes':'onion-flakes','dehydrated onion':'onion-flakes','dried onion':'onion-flakes','dry onion':'onion-flakes','minced onion':'onion-flakes',
+'noodles':'noodles','hakka noodles':'noodles','egg noodles':'noodles','ramen':'noodles','soba':'noodles','udon':'noodles',
+'pasta':'pasta','fusilli':'pasta','penne':'pasta','macaroni':'pasta','spaghetti':'pasta',
+'rice vinegar':'vinegar','white vinegar':'vinegar','apple cider vinegar':'vinegar',
+'tamari':'soya-sauce',
+'hot sauce':'hot-sauce','chili garlic sauce':'hot-sauce','chilli garlic sauce':'hot-sauce','chili sauce':'hot-sauce','chilli sauce':'hot-sauce','sriracha':'hot-sauce','schezwan sauce':'hot-sauce',
+'chili oil':'chili-oil','chilli oil':'chili-oil',
+'chili flakes':'chili-flakes','chilli flakes':'chili-flakes','red chili flakes':'chili-flakes','red chilli flakes':'chili-flakes','crushed red pepper':'chili-flakes','red pepper flakes':'chili-flakes',
+'italian herbs':'italian-herbs','mixed italian herbs':'italian-herbs','mixed herbs':'italian-herbs','italian seasoning':'italian-herbs','oregano':'italian-herbs','basil':'italian-herbs','dried basil':'italian-herbs',
+'cheese':'cheese','parmesan':'cheese','grated cheese':'cheese','mozzarella':'cheese','cheddar':'cheese'
+};
+const PHRASES = Object.keys(ALIASES).sort((a,b)=>b.length-a.length);
+const STAPLES = ['oil','salt','turmeric','red-chili-powder','garam-masala','cumin-seeds','mustard-seeds','ginger','garlic','onion','tomato','coriander-leaves'];
+const STAPLE_LABEL = {'oil':'oil','salt':'salt','turmeric':'haldi','red-chili-powder':'chili powder','garam-masala':'garam masala','cumin-seeds':'jeera','mustard-seeds':'mustard seeds','ginger':'ginger','garlic':'garlic','onion':'onion','tomato':'tomato','coriander-leaves':'coriander'};
+
+/* =========================================================
+   STATE
+========================================================= */
+const LS = 'tadka_v1';
+const LS_BACKUP = 'tadka_v1_recovery';
+const defaults = () => ({pantry:[], cooked:{}, custom:[], hidden:[], shop:[], history:[]});
+function validState(raw){
+  const d = defaults();
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
+  return {
+    pantry:Array.isArray(raw.pantry)?raw.pantry.filter(x=>typeof x==='string'):[],
+    cooked:raw.cooked && typeof raw.cooked==='object' && !Array.isArray(raw.cooked)?raw.cooked:{},
+    custom:Array.isArray(raw.custom)?raw.custom.filter(x=>x && typeof x==='object' && typeof x.id==='string' && typeof x.name==='string' && Array.isArray(x.ing) && Array.isArray(x.steps)):[],
+    hidden:Array.isArray(raw.hidden)?raw.hidden.filter(x=>typeof x==='string'):[],
+    shop:Array.isArray(raw.shop)?raw.shop.filter(x=>x && typeof x==='object' && typeof x.k==='string'):[],
+    history:Array.isArray(raw.history)?raw.history.filter(x=>x && typeof x==='object'):[]
+  };
+}
+function readState(){
+  for(const key of [LS,LS_BACKUP]){
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw){const parsed=validState(JSON.parse(raw)); if(key===LS_BACKUP && !localStorage.getItem(LS)) localStorage.setItem(LS,JSON.stringify(parsed)); return parsed;}
+    }catch(err){console.warn('Could not read saved Tadka data from',key,err);}
+  }
+  return defaults();
+}
+let state = readState();
+let _pk = null;
+const save = () => {
+  _pk = null;
+  try{
+    const serialized=JSON.stringify(state);
+    localStorage.setItem(LS_BACKUP,serialized);
+    localStorage.setItem(LS,serialized);
+    const status=document.getElementById('storageStatus');
+    if(status) status.textContent='Saved on this device';
+  }catch(e){
+    console.error('Tadka save failed',e);
+    toast('Storage is full or unavailable. Export a backup before continuing.');
+  }
+};
+
+/* =========================================================
+   HELPERS
+========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function canonical(input){
+  let s = String(input||'').toLowerCase().trim()
+    .replace(/[\u00BC-\u00BE\u2150-\u215E]/g,' ')
+    .replace(/^[\d./,\s-]+/,'')
+    .replace(/[^a-z\s-]/g,' ')
+    .replace(/\s+/g,' ').trim();
+  if(!s) return '';
+  if(ALIASES[s]) return ALIASES[s];
+  const padded = ' '+s+' ';
+  for(const p of PHRASES){ if(padded.includes(' '+p+' ')) return ALIASES[p]; }
+  for(const w of s.split(' ')){
+    if(ALIASES[w]) return ALIASES[w];
+    const sing = w.replace(/(es|s)$/,'');
+    if(ALIASES[sing]) return ALIASES[sing];
+  }
+  return s.replace(/\s+/g,'-');
+}
+function allRecipes(){
+  const builtIn = RECIPES.filter(r => !state.hidden.includes(r.id));
+  return builtIn.concat(state.custom);
+}
+function recipeKeySet(){
+  const set = new Set();
+  allRecipes().forEach(r => r.ing.forEach(i => {
+    set.add(i.k);
+    (i.alt||[]).forEach(a => set.add(a));
+    if(i.k === 'onion' && !i.noFlakes) set.add('onion-flakes');
+    if(FATS.includes(i.k)) FATS.forEach(f => set.add(f));
+    if(i.k === 'ginger-garlic-paste'){ set.add('ginger'); set.add('garlic'); }
+  }));
+  return set;
+}
+function pantryKeys(){ if(!_pk) _pk = new Set(state.pantry.map(canonical)); return _pk; }
+const FATS = ['oil','ghee','butter'];
+function hasIng(i){
+  const p = pantryKeys(), k = i.k;
+  if(p.has(k)) return true;
+  if(k === 'ginger-garlic-paste' && p.has('ginger') && p.has('garlic')) return true;
+  if(FATS.includes(k) && FATS.some(f=>p.has(f))) return true;
+  if(i.alt && i.alt.some(a=>p.has(a))) return true;
+  if(k === 'onion' && !i.noFlakes && p.has('onion-flakes')) return true;
+  return false;
+}
+function ingStatus(r){
+  const have = [], miss = [];
+  r.ing.forEach(i => (hasIng(i) ? have : miss).push(i));
+  return {have, miss, need: miss.filter(m=>!m.opt)};
+}
+function isRecent(id){
+  const t = state.cooked[id];
+  return t && (Date.now() - t) < 3*864e5;
+}
+function daysAgo(id){
+  const t = state.cooked[id];
+  if(!t) return null;
+  const d = Math.floor((Date.now()-t)/864e5);
+  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d+' days ago';
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),420); }, 2600);
+}
+function phBlock(name, cls){
+  const initial = esc((name||'?').trim().charAt(0).toUpperCase());
+  const hues = ['linear-gradient(135deg,#2b1c12,#4a2c1c)','linear-gradient(135deg,#231a12,#5a3520)','linear-gradient(135deg,#1e2118,#3d4a2c)','linear-gradient(135deg,#2a1a22,#55263c)','linear-gradient(135deg,#12212a,#1f4256)'];
+  let h=0; for(const c of (name||'')) h = (h*31 + c.charCodeAt(0)) % hues.length;
+  return '<div class="ph '+(cls||'')+'" style="background:'+hues[h]+'"><span>'+initial+'</span></div>';
+}
+
+/* =========================================================
+   RENDER — PANTRY
+========================================================= */
+const CATS = {
+  'Fresh produce':['potato','cauliflower','onion','tomato','ginger','garlic','green-chili','spinach','capsicum','carrot','green-beans','spring-onion','cabbage','lettuce','green-peas','lemon','curry-leaves','coriander-leaves'],
+  'Dairy & fridge':['paneer','yogurt','cream','cream-cheese','cheese','coconut-milk'],
+  'Oils & fats':['oil','ghee','butter'],
+  'Grains, noodles & pasta':['rice','whole-wheat-roti','noodles','pasta'],
+  'Lentils & legumes':['chickpeas','kidney-beans','chana-dal','toor-dal','moong-dal','urad-dal','red-lentils'],
+  'Whole spices':['cumin-seeds','mustard-seeds','kalonji','fenugreek-seeds','fennel-seeds','coriander-seeds','dried-red-chili','bay-leaf','black-cardamom','green-cardamom','cinnamon','cloves','black-pepper','hing'],
+  'Powders, masalas & dry herbs':['turmeric','red-chili-powder','garam-masala','coriander-powder','cumin-powder','kasuri-methi','amchur','chaat-masala','pav-bhaji-masala','chole-masala','curry-powder','cardamom-powder','chili-flakes','italian-herbs','onion-flakes'],
+  'Sauces & pantry basics':['salt','sugar','vinegar','soya-sauce','ketchup','hot-sauce','chili-oil','ginger-garlic-paste'],
+  'Nuts & seeds':['cashews','peanuts']
+};
+const CAT_ORDER = Object.keys(CATS).concat(['Other']);
+const CAT_OF = {};
+Object.entries(CATS).forEach(([c,ks]) => ks.forEach(k => CAT_OF[k] = c));
+
+function renderPantry(){
+  const keys = recipeKeySet();
+  const wrap = $('#pantryCats');
+  if(!state.pantry.length){
+    wrap.innerHTML = '<div class="empty" style="width:100%;padding:26px"><div class="big">empty</div>Nothing in the pantry yet. Start typing above.</div>';
+  } else {
+    const groups = {};
+    state.pantry.forEach((p,idx)=>{
+      const k = canonical(p);
+      const c = CAT_OF[k] || 'Other';
+      (groups[c] = groups[c] || []).push({p, idx, k});
+    });
+    wrap.innerHTML = CAT_ORDER.filter(c=>groups[c]).map(c=>{
+      const items = groups[c].sort((a,b)=>a.p.localeCompare(b.p));
+      return '<div class="cat-block"><div class="cat-title"><span>'+esc(c)+'</span><span class="cnt">'+items.length+'</span></div><div class="chips">'+
+        items.map(it=>{
+          const unused = !keys.has(it.k);
+          return '<div class="chip '+(unused?'chip--flag':'')+'">'+esc(it.p)+
+            (unused?'<span class="tag">not in any recipe</span>':'')+
+            '<button data-act="delPantry" data-i="'+it.idx+'" title="Remove">×</button></div>';
+        }).join('')+'</div></div>';
+    }).join('');
+  }
+  $('#bPantry').textContent = state.pantry.length;
+}
+
+/* =========================================================
+   RENDER — COOK NEXT
+========================================================= */
+function suggestion(){
+  const rs = allRecipes().map(r => ({r, s: ingStatus(r)}));
+  if(!rs.length) return null;
+  const ready = rs.filter(x => x.s.need.length === 0);
+  const fresh = ready.filter(x => !isRecent(x.r.id));
+  let pool = fresh.length ? fresh : (ready.length ? ready : rs.filter(x => !isRecent(x.r.id)));
+  if(!pool.length) pool = rs;
+  pool.sort((a,b)=>{
+    const ma = a.s.need.length, mb = b.s.need.length;
+    if(ma !== mb) return ma - mb;
+    return (state.cooked[a.r.id]||0) - (state.cooked[b.r.id]||0);
+  });
+  return pool[0];
+}
+function heroHTML(){
+  const pick = suggestion();
+  if(!pick) return '<div class="empty"><div class="big">no recipes</div>Add recipes in Manage to get suggestions.</div>';
+  const {r, s} = pick;
+  const recent = isRecent(r.id);
+  const ready = s.need.length === 0;
+  const img = r.img
+    ? '<img src="'+esc(r.img)+'" alt="'+esc(r.name)+'" data-n="'+esc(r.name)+'" loading="lazy">'
+    : phBlock(r.name);
+  return '<div class="hero fadein">'+
+    '<div class="hero-img">'+img+'</div>'+
+    '<div class="hero-body">'+
+      '<div>'+(ready
+        ? '<span class="pill pill-ready">ready to cook</span>'
+        : '<span class="pill pill-miss">buy '+s.need.length+' item'+(s.need.length>1?'s':'')+'</span>')+
+        (recent?' <span class="pill pill-recent">made '+daysAgo(r.id)+'</span>':'')+'</div>'+
+      '<h2><a href="'+esc(r.url||'#')+'" target="_blank" rel="noopener">'+esc(r.name)+'</a></h2>'+
+      '<div class="desc">'+esc(r.sub||'')+' · '+esc(r.time||'')+' · serves '+esc(r.serves||'—')+'</div>'+
+      (ready
+        ? '<div class="missbox ok"><div class="t">you have everything</div><div class="mini-chips">'+
+            s.have.slice(0,10).map(h=>'<span class="mchip have">'+esc(h.d)+'</span>').join('')+'</div></div>'
+        : '<div class="missbox"><div class="t">missing — your shopping list</div><div class="mini-chips">'+
+            s.need.map(m=>'<span class="mchip">'+esc(m.d)+'</span>').join('')+
+            s.miss.filter(m=>m.opt).map(m=>'<span class="mchip opt">'+esc(m.d)+' · optional</span>').join('')+
+          '</div></div>')+
+      '<div class="hero-actions">'+
+        '<button class="btn btn-p" data-act="cook" data-id="'+esc(r.id)+'">'+
+          '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Start cooking</button>'+
+        (ready?'':'<button class="btn btn-g" data-act="shopFrom" data-id="'+esc(r.id)+'">Add missing to list</button>')+
+        '<button class="btn btn-g" data-act="log" data-id="'+esc(r.id)+'">I made this today</button>'+
+      '</div>'+
+    '</div></div>';
+}
+function cardHTML(r, extraPill){
+  const s = ingStatus(r);
+  const ready = s.need.length === 0;
+  const recent = isRecent(r.id);
+  const img = r.img ? '<img src="'+esc(r.img)+'" alt="" data-n="'+esc(r.name)+'" loading="lazy">' : phBlock(r.name);
+  return '<div class="card fadein" data-act="open" data-id="'+esc(r.id)+'">'+
+    '<div class="card-img">'+img+'</div>'+
+    '<div class="card-b">'+
+      '<h4>'+esc(r.name)+'</h4>'+
+      '<div class="sub">'+esc(r.time||'')+'</div>'+
+      '<div class="row">'+
+        (extraPill && recent ? '<span class="pill pill-recent">made '+daysAgo(r.id)+'</span>' :
+         ready ? '<span class="pill pill-ready">ready</span>' :
+         '<span class="pill pill-miss">missing '+s.need.length+'</span>')+
+      '</div>'+
+    '</div></div>';
+}
+function renderNext(){
+  $('#heroWrap').innerHTML = heroHTML();
+  const rs = allRecipes().map(r=>({r,s:ingStatus(r)}));
+  const readyFresh = rs.filter(x=>x.s.need.length===0 && !isRecent(x.r.id));
+  const readyRecent = rs.filter(x=>x.s.need.length===0 && isRecent(x.r.id));
+  const showReady = readyFresh.length ? readyFresh : readyRecent;
+  $('#readyGrid').innerHTML = showReady.length
+    ? showReady.map(x=>cardHTML(x.r, !readyFresh.length)).join('')
+    : '<div class="empty" style="grid-column:1/-1"><div class="big">nothing yet</div>No recipe matches your pantry fully. Check “Almost there”.</div>';
+  $('#readyNote').textContent = readyFresh.length
+    ? readyFresh.length+' recipes'
+    : (readyRecent.length ? 'only recently-made matches' : '');
+  const almost = rs.filter(x=>x.s.need.length>0 && x.s.need.length<=3 && !isRecent(x.r.id))
+    .sort((a,b)=>a.s.need.length-b.s.need.length);
+  $('#almostGrid').innerHTML = almost.length
+    ? almost.map(x=>cardHTML(x.r)).join('')
+    : '<div class="empty" style="grid-column:1/-1"><div class="big">—</div>Nothing within 3 items of done.</div>';
+  $('#bRecipes').textContent = allRecipes().length;
+  $('#bList').textContent = state.shop.length;
+}
+
+/* =========================================================
+   RENDER — RECIPES GRID
+========================================================= */
+function renderRecipes(){
+  const q = ($('#searchBox').value||'').toLowerCase().trim();
+  const rs = allRecipes().filter(r=>{
+    if(!q) return true;
+    return r.name.toLowerCase().includes(q) || r.ing.some(i=>i.d.toLowerCase().includes(q)) || (r.sub||'').toLowerCase().includes(q);
+  });
+  $('#allGrid').innerHTML = rs.length
+    ? rs.map(r=>cardHTML(r,true)).join('')
+    : '<div class="empty" style="grid-column:1/-1"><div class="big">no match</div>Nothing found for “'+esc(q)+'”.</div>';
+}
+
+/* =========================================================
+   RENDER — SHOPPING LIST
+========================================================= */
+function renderList(){
+  const rows = $('#shopRows');
+  if(!state.shop.length){
+    rows.innerHTML = '<div class="empty"><div class="big">list clear</div>Add items manually, or from a recipe’s missing ingredients.</div>';
+  } else {
+    rows.innerHTML = state.shop.map((it,i)=>
+      '<div class="row-i">'+
+        '<div class="check" data-act="bought" data-i="'+i+'"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>'+
+        '<div class="nm">'+esc(it.d)+'</div>'+
+        '<div class="meta"><button class="btn btn-t" data-act="delShop" data-i="'+i+'">remove</button></div>'+
+      '</div>').join('');
+  }
+  $('#bList').textContent = state.shop.length;
+}
+
+/* =========================================================
+   RENDER — MANAGE
+========================================================= */
+function renderManage(){
+  $('#customRows').innerHTML = state.custom.length
+    ? state.custom.map((r,i)=>
+        '<div class="row-i"><div class="nm" data-act="open" data-id="'+esc(r.id)+'">'+esc(r.name)+'</div>'+
+        '<div class="meta">'+
+          '<button class="btn btn-t" data-act="editCustom" data-i="'+i+'">edit</button>'+
+          '<button class="btn btn-t" data-act="delCustom" data-i="'+i+'" style="color:var(--red)">delete</button>'+
+        '</div></div>').join('')
+    : '<div class="empty" style="padding:22px">No custom recipes yet.</div>';
+
+  $('#hiddenRows').innerHTML = RECIPES.map(r=>{
+    const hid = state.hidden.includes(r.id);
+    return '<div class="row-i"><div class="nm">'+esc(r.name)+'</div>'+
+      '<div class="meta"><button class="btn btn-t" data-act="toggleHide" data-id="'+esc(r.id)+'">'+
+      (hid?'hidden — show':'hide')+'</button></div></div>';
+  }).join('');
+
+  const hist = Object.entries(state.cooked).sort((a,b)=>b[1]-a[1]);
+  $('#histRows').innerHTML = hist.length
+    ? hist.map(([id,t])=>{
+        const r = allRecipes().find(x=>x.id===id) || RECIPES.find(x=>x.id===id);
+        return '<div class="row-i"><div class="nm">'+esc(r?r.name:id)+'</div>'+
+          '<div class="meta" style="font-family:\'IBM Plex Mono\',monospace;font-size:10.5px;color:var(--faint)">'+
+          esc(daysAgo(id)||'')+'</div></div>';
+      }).join('')
+    : '<div class="empty" style="padding:22px">Nothing logged yet.</div>';
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+function openRecipe(id){
+  const r = allRecipes().find(x=>x.id===id) || RECIPES.find(x=>x.id===id);
+  if(!r) return;
+  const s = ingStatus(r);
+  const haveSet = new Set(s.have.map(h=>h.k));
+  const img = r.img ? '<div style="border-radius:16px;overflow:hidden;max-height:230px;margin-bottom:18px"><img src="'+esc(r.img)+'" style="width:100%;object-fit:cover;display:block;max-height:230px"></div>' : '';
+  $('#sheet').innerHTML =
+    '<button class="close-x" data-close>×</button>'+
+    img+
+    '<h2>'+esc(r.name)+'</h2>'+
+    '<div class="sub">'+esc(r.sub||'')+' · '+esc(r.time||'')+' · serves '+esc(r.serves||'—')+
+      (isRecent(r.id)?' · <span style="color:var(--amber)">made '+daysAgo(r.id)+'</span>':'')+'</div>'+
+    '<div class="hero-actions" style="margin-bottom:6px">'+
+      '<button class="btn btn-p" data-act="cook" data-id="'+esc(r.id)+'">Start cooking</button>'+
+      '<button class="btn btn-g" data-act="log" data-id="'+esc(r.id)+'">I made this today</button>'+
+      (s.need.length?'<button class="btn btn-g" data-act="shopFrom" data-id="'+esc(r.id)+'">Add '+s.need.length+' missing to list</button>':'')+
+      (r.url?'<a class="btn btn-t" href="'+esc(r.url)+'" target="_blank" rel="noopener">View original ↗</a>':'')+
+    '</div>'+
+    '<div class="grp-t">Ingredients</div>'+
+    '<div class="ing-list">'+
+      r.ing.map(i=>{
+        const ok = haveSet.has(i.k);
+        return '<div class="ing-l '+(ok?'':'no')+' '+(i.opt?'o':'')+'">'+
+          '<div class="dot"></div><div>'+esc(i.d)+(i.opt?' <em style="opacity:.6">(optional)</em>':'')+'</div>'+
+          (ok?'<div class="q">in pantry</div>':'<div class="q" style="color:var(--red)">missing</div>')+'</div>';
+      }).join('')+
+    '</div>'+
+    '<div class="grp-t">Method</div>'+
+    '<div class="ing-list">'+
+      r.steps.map((st,i)=>'<div class="ing-l" style="align-items:flex-start"><div style="font-family:\'IBM Plex Mono\',monospace;color:var(--amber);font-size:11px;padding-top:2px">'+(i+1)+'</div><div>'+esc(st.t)+'</div></div>').join('')+
+    '</div>';
+  $('#modal').classList.add('open');
+}
+
+/* =========================================================
+   COOK MODE
+========================================================= */
+let cook = {id:null, idx:0};
+function openCook(id){
+  const r = allRecipes().find(x=>x.id===id);
+  if(!r) return;
+  cook = {id, idx:0};
+  $('#cookTitle').textContent = r.name;
+  $('#modal').classList.remove('open');
+  $('#cook').classList.add('open');
+  renderCook();
+}
+function renderCook(){
+  const r = allRecipes().find(x=>x.id===cook.id);
+  if(!r) return;
+  const n = r.steps.length, i = Math.min(cook.idx, n-1);
+  $('#cookStepNo').textContent = 'step '+(i+1)+' / '+n;
+  $('#cookProg').style.width = ((i+1)/n*100)+'%';
+  const st = r.steps[i];
+  $('#cookInner').innerHTML = '<div class="cook-step">'+
+    '<div class="txt">'+esc(st.t)+'</div>'+
+    (st.img?'<div class="fig"><img src="'+esc(st.img)+'" alt=""></div>':'')+
+  '</div>';
+  $('#cookPrev').style.visibility = i===0 ? 'hidden' : 'visible';
+  $('#cookNextBtn').textContent = i===n-1 ? 'Done' : 'Next step';
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+function logCooked(id){
+  state.cooked[id] = Date.now();
+  state.history.unshift({id, t:Date.now()});
+  save();
+  toast('Logged. Won’t suggest it for 3 days.');
+  renderAll();
+}
+function addToShop(items){
+  const existing = new Set(state.shop.map(x=>x.k));
+  let added = 0;
+  items.forEach(it=>{
+    if(!existing.has(it.k)){ state.shop.push({k:it.k, d:it.d}); existing.add(it.k); added++; }
+  });
+  save();
+  toast(added ? added+' item'+(added>1?'s':'')+' added to shopping list' : 'Already on the list');
+  renderAll();
+}
+function addPantryItem(name){
+  const v = String(name||'').trim();
+  if(!v) return;
+  if(state.pantry.some(p=>p.toLowerCase()===v.toLowerCase()) || (recipeKeySet().has(canonical(v)) && pantryKeys().has(canonical(v)))){ toast('Already in pantry'); return; }
+  state.pantry.push(v);
+  save();
+  const flagged = !recipeKeySet().has(canonical(v));
+  toast(flagged ? 'Added — but no recipe uses “'+v+'”' : '“'+v+'” added to pantry');
+  renderAll();
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.acwrap')) acHide();
+  const nav = e.target.closest('#nav button');
+  if(nav){
+    document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b===nav));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('#v-'+nav.dataset.view).classList.add('on');
+    window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+  if(e.target.matches('[data-close]') || e.target.closest('[data-close]')){
+    $('#modal').classList.remove('open'); return;
+  }
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+
+  if(act==='open'){ openRecipe(el.dataset.id); }
+  else if(act==='cook'){ openCook(el.dataset.id); }
+  else if(act==='log'){ logCooked(el.dataset.id); }
+  else if(act==='shopFrom'){
+    const r = allRecipes().find(x=>x.id===el.dataset.id);
+    if(r) addToShop(ingStatus(r).need.map(m=>({k:m.k, d:m.d})));
+  }
+  else if(act==='delPantry'){ state.pantry.splice(+el.dataset.i,1); save(); renderAll(); }
+  else if(act==='pickSug'){ acPick(el.dataset.v); }
+  else if(act==='bought'){
+    const it = state.shop.splice(+el.dataset.i,1)[0];
+    if(it){ const nm=(it.k||it.d).replace(/-/g,' '); if(!pantryKeys().has(canonical(nm))) state.pantry.push(nm); toast('“'+it.d+'” moved to pantry'); save(); renderAll(); }
+  }
+  else if(act==='delShop'){ state.shop.splice(+el.dataset.i,1); save(); renderAll(); }
+  else if(act==='toggleHide'){
+    const id = el.dataset.id;
+    const i = state.hidden.indexOf(id);
+    if(i>=0) state.hidden.splice(i,1); else state.hidden.push(id);
+    save(); renderAll();
+  }
+  else if(act==='delCustom'){ state.custom.splice(+el.dataset.i,1); save(); renderAll(); toast('Recipe deleted'); }
+  else if(act==='editCustom'){
+    const r = state.custom[+el.dataset.i];
+    if(!r) return;
+    $('#cName').value = r.name; $('#cImg').value = r.img||''; $('#cUrl').value = r.url||'';
+    $('#cIng').value = r.ing.map(i=>i.d+(i.opt?' (optional)':'')).join('\n');
+    $('#cSteps').value = r.steps.map(s=>s.t).join('\n');
+    $('#cSave').dataset.edit = el.dataset.i;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+
+/* pantry + shop inputs */
+$('#pantryAdd').addEventListener('click', ()=>{
+  const v = $('#pantryInput').value.trim();
+  if(v) v.split(',').forEach(x=>addPantryItem(x));
+  acHide();
+  $('#pantryInput').value='';
+});
+/* pantry autocomplete */
+let acIdx = -1, acItems = [];
+function acHide(){
+  acItems = []; acIdx = -1;
+  const l = $('#acList');
+  if(l){ l.style.display = 'none'; l.innerHTML = ''; }
+}
+function acCompute(){
+  const q = $('#pantryInput').value.split(',').pop().trim().toLowerCase();
+  if(!q) return [];
+  const have = pantryKeys();
+  const best = {};
+  for(const p of PHRASES){
+    const k = ALIASES[p];
+    let rank;
+    if(p.startsWith(q)) rank = 0;
+    else if(p.includes(' '+q)) rank = 1;
+    else continue;
+    const lab = k.replace(/-/g,' ');
+    const score = rank*1000 + (p===lab?0:500) + p.length;
+    if(!best[k] || score < best[k].score) best[k] = {p, k, lab, score};
+  }
+  return Object.values(best).sort((a,b)=>a.score-b.score).slice(0,7).map(x=>Object.assign({}, x, {have: have.has(x.k)}));
+}
+function acRender(){
+  acItems = acCompute();
+  const l = $('#acList');
+  if(!acItems.length){ acHide(); return; }
+  l.innerHTML = acItems.map((it,i)=>
+    '<div class="ac-item'+(i===acIdx?' on':'')+'" data-act="pickSug" data-v="'+esc(it.p)+'"><span>'+esc(it.p)+
+    (it.p!==it.lab?' <em>→ '+esc(it.lab)+'</em>':'')+'</span>'+(it.have?'<span class="in">in pantry</span>':'')+'</div>').join('');
+  l.style.display = 'block';
+}
+function acPick(phrase){
+  const inp = $('#pantryInput');
+  const toks = inp.value.split(',').map(x=>x.trim()).filter(Boolean);
+  toks.pop(); toks.push(phrase);
+  inp.value = ''; acHide();
+  toks.forEach(addPantryItem);
+  inp.focus();
+}
+$('#pantryInput').addEventListener('input', ()=>{ acIdx = -1; acRender(); });
+$('#pantryInput').addEventListener('keydown', e=>{
+  if(e.key==='ArrowDown' && acItems.length){ e.preventDefault(); acIdx = (acIdx+1) % acItems.length; acRender(); }
+  else if(e.key==='ArrowUp' && acItems.length){ e.preventDefault(); acIdx = (acIdx-1+acItems.length) % acItems.length; acRender(); }
+  else if(e.key==='Tab' && acItems.length){
+    e.preventDefault();
+    const it = acItems[acIdx>=0 ? acIdx : 0];
+    const parts = e.target.value.split(',');
+    parts[parts.length-1] = (parts.length>1?' ':'') + it.p;
+    e.target.value = parts.join(',');
+    acHide();
+  }
+  else if(e.key==='Enter'){
+    e.preventDefault();
+    if(acIdx>=0 && acItems[acIdx]) acPick(acItems[acIdx].p);
+    else $('#pantryAdd').click();
+  }
+});
+$('#shopAdd').addEventListener('click', ()=>{
+  const v = $('#shopInput').value.trim();
+  if(v){ addToShop([{k:canonical(v), d:v}]); $('#shopInput').value=''; }
+});
+$('#shopInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#shopAdd').click(); });
+$('#searchBox').addEventListener('input', renderRecipes);
+
+/* custom recipe save */
+$('#cSave').addEventListener('click', ()=>{
+  const name = $('#cName').value.trim();
+  const ingRaw = $('#cIng').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const stepRaw = $('#cSteps').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!name || !ingRaw.length || !stepRaw.length){ toast('Name, ingredients and steps are required'); return; }
+  const rec = {
+    id: 'c'+Date.now(),
+    name,
+    sub:'your recipe',
+    time:'', serves:'',
+    url: $('#cUrl').value.trim() || null,
+    img: $('#cImg').value.trim() || null,
+    ing: ingRaw.map(line=>{
+      const opt = /\(\s*optional\s*\)\s*$/i.test(line) || /^\s*opt:/i.test(line);
+      const clean = line.replace(/\s*\(\s*optional\s*\)\s*$/i,'').replace(/^\s*opt:\s*/i,'').trim();
+      return {k: canonical(clean), d: clean, opt};
+    }),
+    steps: stepRaw.map(t=>({t}))
+  };
+  const editIdx = $('#cSave').dataset.edit;
+  if(editIdx!==undefined && editIdx!==''){
+    rec.id = state.custom[+editIdx].id;
+    state.custom[+editIdx] = rec;
+    delete $('#cSave').dataset.edit;
+    toast('Recipe updated');
+  } else {
+    state.custom.push(rec);
+    toast('Recipe saved');
+  }
+  $('#cName').value=''; $('#cImg').value=''; $('#cUrl').value=''; $('#cIng').value=''; $('#cSteps').value='';
+  save(); renderAll();
+});
+$('#cClear').addEventListener('click', ()=>{
+  $('#cName').value=''; $('#cImg').value=''; $('#cUrl').value=''; $('#cIng').value=''; $('#cSteps').value='';
+  delete $('#cSave').dataset.edit;
+});
+
+/* backup */
+$('#expBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tadka-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  toast('Backup downloaded');
+});
+$('#impFile').addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      state = Object.assign(defaults(), data);
+      save(); renderAll(); toast('Backup restored');
+    }catch(err){ toast('That file could not be read'); }
+  };
+  rd.readAsText(f); e.target.value='';
+});
+$('#impBtn').addEventListener('click', ()=> $('#impFile').click());
+$('#resetHist').addEventListener('click', ()=>{
+  state.cooked = {}; state.history = [];
+  save(); renderAll(); toast('Cook history cleared');
+});
+
+/* cook mode controls */
+$('#cookPrev').addEventListener('click', ()=>{ if(cook.idx>0){ cook.idx--; renderCook(); } });
+$('#cookNextBtn').addEventListener('click', ()=>{
+  const r = allRecipes().find(x=>x.id===cook.id);
+  if(!r) return;
+  if(cook.idx < r.steps.length-1){ cook.idx++; renderCook(); }
+  else { logCooked(cook.id); $('#cook').classList.remove('open'); }
+});
+$('#cookFinish').addEventListener('click', ()=>{
+  if(cook.id) logCooked(cook.id);
+  $('#cook').classList.remove('open');
+});
+$('#cookExit').addEventListener('click', ()=> $('#cook').classList.remove('open'));
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ acHide(); $('#modal').classList.remove('open'); $('#cook').classList.remove('open'); }
+  if($('#cook').classList.contains('open')){
+    const r = allRecipes().find(x=>x.id===cook.id);
+    if(!r) return;
+    if(e.key==='ArrowRight' && cook.idx < r.steps.length-1){ cook.idx++; renderCook(); }
+    if(e.key==='ArrowLeft' && cook.idx>0){ cook.idx--; renderCook(); }
+  }
+});
+
+
+/* =========================================================
+   PWA / INSTALL
+========================================================= */
+let deferredInstallPrompt=null;
+const installPromptEl=document.getElementById('installPrompt');
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredInstallPrompt=e;
+  if(!window.matchMedia('(display-mode: standalone)').matches) installPromptEl.style.display='block';
+});
+document.getElementById('dismissInstall')?.addEventListener('click',()=>{installPromptEl.style.display='none';});
+document.getElementById('installApp')?.addEventListener('click',async()=>{
+  if(!deferredInstallPrompt){toast('Use your browser menu and choose Install app or Add to Home screen.');return;}
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null; installPromptEl.style.display='none';
+});
+window.addEventListener('appinstalled',()=>{installPromptEl.style.display='none';toast('Tadka installed');});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline worker registration failed',err)));
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+document.addEventListener('error', e=>{
+  const im = e.target;
+  if(!im || im.tagName !== 'IMG') return;
+  if(im.dataset.n) im.outerHTML = phBlock(im.dataset.n);
+  else if(im.closest('.fig')) im.closest('.fig').remove();
+  else if(im.parentElement) im.parentElement.remove();
+}, true);
+function renderAll(){ renderPantry(); renderNext(); renderRecipes(); renderList(); renderManage(); }
+renderAll();
+try{if(!localStorage.getItem(LS_BACKUP))localStorage.setItem(LS_BACKUP,JSON.stringify(state));}catch(e){}
+</script>
+</body>
+</html>
